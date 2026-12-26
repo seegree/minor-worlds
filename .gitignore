@@ -1,0 +1,17 @@
+# macOS & OS files
+.DS_Store
+Thumbs.db
+
+# Editors & swap files
+*.swp
+*~
+.vscode/
+.idea/
+
+# Dependencies & logs
+node_modules/
+*.log
+
+# Environment secrets
+.env
+.env.*

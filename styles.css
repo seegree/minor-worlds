@@ -1,0 +1,156 @@
+:root {
+  --void: #040507;
+  --chalk: #F2F3F7;
+  --slate: #5A6378;
+  --cyan: #1EE6F8;
+  --magenta: #FF2A85;
+  --amber: #FFA629;
+  --font-sans: 'Space Grotesk', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--void);
+  color: var(--chalk);
+  font-family: var(--font-sans);
+}
+
+body.hands-only {
+  cursor: none;
+}
+
+#viewport {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  background: var(--void);
+}
+
+#world-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Dark-Vector Line Art Boot Gate */
+#boot-gate {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: var(--void);
+  transition: opacity 0.35s ease;
+}
+
+#boot-gate.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.boot-panel {
+  max-width: 560px;
+  width: 100%;
+  background: var(--void);
+  color: var(--chalk);
+  border: 1.5px solid rgba(242, 243, 247, 0.32);
+  padding: 42px 38px 32px;
+  text-align: center;
+  position: relative;
+}
+
+.boot-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.2em;
+  color: var(--magenta);
+  margin-bottom: 14px;
+}
+
+#boot-heading {
+  font-family: var(--font-sans);
+  font-size: clamp(2.6rem, 6vw, 3.8rem);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--chalk);
+  margin-bottom: 12px;
+}
+
+.boot-lead {
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  line-height: 1.6;
+  color: #9BA3B5;
+  max-width: 440px;
+  margin: 0 auto 30px;
+}
+
+#boot-unlock-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 18px 24px;
+  background: transparent;
+  color: var(--chalk);
+  border: 1.5px solid var(--cyan);
+  box-shadow: 0 0 18px rgba(30, 230, 248, 0.16);
+  cursor: pointer;
+  transition: background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+#boot-unlock-btn:hover,
+#boot-unlock-btn:focus-visible {
+  background: rgba(30, 230, 248, 0.08);
+  box-shadow: 0 0 26px rgba(30, 230, 248, 0.32);
+  outline: none;
+}
+
+#boot-unlock-btn span {
+  font-family: var(--font-mono);
+  font-size: 0.94rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--cyan);
+}
+
+#boot-unlock-btn small {
+  font-family: var(--font-mono);
+  font-size: 0.73rem;
+  color: var(--slate);
+}
+
+.boot-meta {
+  margin-top: 26px;
+  padding-top: 18px;
+  border-top: 1px solid rgba(242, 243, 247, 0.12);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  line-height: 1.5;
+  color: var(--slate);
+}
+
+.boot-meta code {
+  color: var(--amber);
+}

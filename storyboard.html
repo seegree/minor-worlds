@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KEYWARE: 40-World Storyboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #05070C;
+      color: #F2F4F8;
+      font-family: 'Space Grotesk', system-ui, sans-serif;
+      padding: 28px 32px 64px;
+    }
+    header {
+      max-width: 1520px;
+      margin: 0 auto 28px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      border-bottom: 1px solid #1E2536;
+      padding-bottom: 18px;
+    }
+    h1 { font-size: 1.5rem; letter-spacing: 0.05em; }
+    .sub {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.78rem;
+      color: #8490A8;
+      margin-top: 4px;
+    }
+    .header-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .filter-group { display: flex; gap: 6px; margin-right: 8px; }
+    .btn {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.75rem;
+      padding: 8px 13px;
+      background: rgba(9, 14, 24, 0.9);
+      color: #24E6F8;
+      border: 1px solid #24E6F8;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .btn:hover { background: rgba(36, 230, 248, 0.14); }
+    .btn.secondary { color: #FFB038; border-color: #FFB038; }
+    .btn.secondary:hover { background: rgba(255, 176, 56, 0.14); }
+    .btn.filter { color: #9BA8C0; border-color: #2A354D; }
+    .btn.filter.active { color: #34E89E; border-color: #34E89E; background: rgba(52, 232, 158, 0.12); }
+
+    .chapter-block { max-width: 1520px; margin: 0 auto 36px; }
+    .chapter-block.hidden { display: none; }
+    .chapter-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 12px;
+      gap: 8px;
+    }
+    .chapter-title {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.84rem;
+      color: #FFB038;
+      letter-spacing: 0.05em;
+    }
+    .chapter-mech {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.75rem;
+      color: #7D89A3;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(270px, 1fr));
+      gap: 16px;
+    }
+    @media (max-width: 1180px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 640px) { .grid { grid-template-columns: 1fr; } }
+
+    .card {
+      background: #0B0F19;
+      border: 1px solid #1F2738;
+      display: flex;
+      flex-direction: column;
+      transition: border-color 0.15s;
+    }
+    .card:hover { border-color: #3D4C6B; }
+    .card.is-new { border-color: rgba(52, 232, 158, 0.45); }
+    .card.is-twist { border-color: rgba(255, 51, 133, 0.45); }
+
+    .thumb-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      background: #05070C;
+      border-bottom: 1px solid #1A2130;
+      overflow: hidden;
+    }
+    canvas { width: 100%; height: 100%; display: block; }
+    .pill {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10px;
+      padding: 2px 7px;
+      background: rgba(5, 7, 12, 0.86);
+      border: 1px solid #3A455E;
+      color: #C7D0E0;
+    }
+    .pill.new { border-color: #34E89E; color: #34E89E; }
+    .pill.twist { border-color: #FF3385; color: #FF3385; }
+
+    .play-link {
+      position: absolute;
+      bottom: 8px;
+      right: 8px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10px;
+      padding: 3px 8px;
+      background: rgba(5, 7, 12, 0.88);
+      border: 1px solid rgba(36, 230, 248, 0.65);
+      color: #24E6F8;
+      text-decoration: none;
+    }
+    .play-link:hover { background: rgba(36, 230, 248, 0.2); }
+
+    .meta { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+    .id-row {
+      display: flex;
+      justify-content: space-between;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      color: #24E6F8;
+    }
+    .title { font-size: 1.03rem; font-weight: 700; letter-spacing: 0.02em; }
+    .desc { font-size: 0.79rem; color: #96A1B8; line-height: 1.44; flex: 1; }
+    .votes { display: flex; gap: 6px; margin-top: 8px; }
+    .votes button {
+      flex: 1;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      padding: 5px 4px;
+      background: #070A11;
+      color: #7D89A3;
+      border: 1px solid #1F2738;
+      cursor: pointer;
+    }
+    .votes button.active-keep { border-color: #24E6F8; color: #24E6F8; background: rgba(36,230,248,0.12); }
+    .votes button.active-rework { border-color: #FFB038; color: #FFB038; background: rgba(255,176,56,0.12); }
+    .votes button.active-cut { border-color: #FF3385; color: #FF3385; background: rgba(255,51,133,0.12); }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>KEYWARE: 40-WORLD STORYBOARD</h1>
+      <div class="sub">10 orthogonal keyboard chapters, 4 worlds each, rendered live from the game modules</div>
+    </div>
+    <div class="header-actions">
+      <div class="filter-group" role="group" aria-label="Filter by volume">
+        <button class="btn filter active" data-vol="all">All 40</button>
+        <button class="btn filter" data-vol="1">Volume I (Ch. 02-07)</button>
+        <button class="btn filter" data-vol="2">Volume II (Ch. 08-12)</button>
+      </div>
+      <a href="./index.html" class="btn secondary">Open anthology ↗</a>
+      <button id="copy-notes" class="btn">Copy verdicts</button>
+    </div>
+  </header>
+
+  <div id="mount"></div>
+
+  <script type="module">
+    import { SHOWCASE_CHAPTERS } from './worlds/registry.js';
+    import { MidiControllerBus, physicalKeyPos, getDiamondDirection } from './engine/midiBus.js';
+
+    const MECHANIC_SUMMARIES = {
+      5: 'Roll the derrick along the ridge with any key, then step left one key at a time to drill past magma chambers.',
+      6: 'Pick West, Grand Concourse, or East Wing by keyboard zone, then step neighbor keys to move guests between floors.',
+      7: 'Jump keys to move the silk banner between dye vats, then step left 1 to 5 times to dip the lower bands.',
+      8: 'Bore beneath a midnight bank where solid steel armor guards the upper vault ceiling.',
+      13: 'Jump up-left or up-right on black keys (C#, D#) and down on white keys (C, D) to light flooded crystal pillars.',
+      14: 'Chain diagonal checker jumps across an obsidian salon board and crown a King to sweep backward.',
+      15: 'Step across volcanic ice and push quartz rune obelisks against walls or parked blocks on center altars.',
+      16: 'Climb celestial monoliths connected by glowing gyroscopic arches that alter gravity underfoot.',
+      17: 'Eight white keys (C to C) act as columns 1 to 8. Set up double-threat Connect-4 forks against the clockwork hand.',
+      18: 'Tap another file to slide the rook sideways, or tap the rook on its own file to charge vertically into mate.',
+      19: 'Tap source and destination bays from 1 to 8 to transfer ship containers within timber pier weight limits.',
+      20: 'Rotate desk mirrors with single taps, or hold two columns together to lower 50/50 calcite beam-splitters.',
+      21: 'Hold matching numbers of keys (10g each) on the right pan to steady the sloshing glass ampoule.',
+      22: 'Hold 1 to 6 keys to draw that exact number of cards from the visible crystal shoe toward 21.',
+      23: 'Hold the right count of ballast keys so the cargo barge floats flush under the stone canal arch.',
+      24: 'Adjust air lift and ballast pressure valves to hold the bathysphere steady across three trench depths.',
+      25: 'Hold two keys to stretch the canyon bridge to match your hand span, then release both keys to drop it.',
+      26: 'Hold two keys to aim +1 to +7 lily pads ahead across downstream drift logs and koi switches.',
+      27: 'Measure beetles, moths, and orchids with brass calipers, using raised black keys for .5 half-unit precision.',
+      28: 'Clamp wide onto the outer knuckles of a locomotive scissor-jack, then walk fingers inward to raise the axle.',
+      29: 'Fold washi paper across center D by matching left and right mirror keys together on boat, crane, and moth sheets.',
+      30: 'Match left and right white-key steps from center D to snap missing bone dominoes into the table chain.',
+      31: 'Read the painted wing on the left of center D, then press matching mirror keys on the right to paint the twin wing.',
+      32: 'Align shadow puppets on a backlit screen with both hands, adjusting when the cracked lens bends the right beam.',
+      33: 'Strike softly (p = +1), medium (mf = +2), or firmly (f = +4) to inflate molten glass up to the dotted mold.',
+      34: 'Pick one of five curling lanes and vary strike force: soft for front guards, medium to draw, hard for takeouts.',
+      35: 'Prowl Parisian rooftops: soft steps tiptoe +1 silently, medium hops +2, and hard vaults +3 across alley gaps.',
+      36: 'Launch steel marbles through a 1954 wood-rail cabinet with gentle lane nudges and careful cabinet bumps.',
+      37: 'Walk smooth whole and half steps up and down Victorian terraces to light gaslamps along the harbor.',
+      38: 'Pocket every numbered pool ball in strict numerical order (1 to 7), banking around blockers with raised black keys.',
+      39: 'Swing a circus unicycle from hoop to hoop by playing rising thirds (+3/+4), fourths (+5), and fifths (+7).',
+      40: 'Repeat the clocktower bell contour starting on any key, unwinding forward chimes when the ruby gear engages.',
+      41: 'Hold major, minor, fifth, or octave shapes on any root key to bloom leaded cathedral rose petals.',
+      42: 'Clear exposed tarot solitaire cards by holding their matching harmonic grip until buried aces surface.',
+      43: 'Steer a paper boat home using major chords for sun, minor chords for rain tide, and open fifths for wind.',
+      44: 'Pick brass safe tumblers using major chord grips from any root, rotating into 1st and 2nd chord inversions.',
+      45: 'Hold any left-hand key to flood canal locks while right-hand taps chug the tugboat forward between water levels.',
+      46: 'Keep left hand open for Die A or hold left to switch to Die B, then tap right white keys 1 to 6 to bear off.',
+      47: 'Steer gondola lanes continuously with the left hand while alternating two right-hand keys to stroke the oar.',
+      48: 'Raise the keep elevator with the left hand while walking right, balancing coupled drawbridges and portcullis gates.',
+    };
+
+    const VOLUME2_NUMS = new Set(Array.from({ length: 20 }, (_, i) => i + 29));
+    const verdicts = new Map();
+    const silentFoley = new Proxy({}, { get: () => () => {} });
+    const mount = document.getElementById('mount');
+    const liveInstances = [];
+    const sections = [];
+
+    function stageMidActionPreview(num, inst, midi) {
+      const send = (cmd, n, v = 82) => midi._onMidiMessage({ data: new Uint8Array([cmd, n, v]) });
+      const advance = (sec) => {
+        for (let t = 0; t < sec; t += 0.04) {
+          inst.update(0.04, midi.getFrame());
+        }
+      };
+      const makeEvt = (type, note, velocity = 80) => {
+        const f = midi.getFrame();
+        const isBlack = [1, 3, 6, 8, 10].includes(((note % 12) + 12) % 12);
+        return {
+          type,
+          note,
+          velocity,
+          dynamicTier: midi.getFrame().dynamicTier(velocity),
+          handZone: midi.normX(note) < 0.48 ? 'L' : 'R',
+          mirrorOffset: note - f.mirrorAxisD,
+          isBlack,
+          isWhite: !isBlack,
+          normX: midi.normX(note),
+          physicalPos: physicalKeyPos(note),
+          whiteSlot8: isBlack ? null : f.whiteSlot8(note),
+          diamondDir: getDiamondDirection(note),
+        };
+      };
+      const press = (n, vel = 80) => {
+        send(0x90, n, vel);
+        inst.onInput(makeEvt('noteOn', n, vel), midi.getFrame());
+      };
+      const release = (n) => {
+        const prevWs = midi.getFrame().whiteSlot8(n);
+        send(0x80, n, 0);
+        inst.onInput({ type: 'noteOff', note: n, whiteSlot8: prevWs }, midi.getFrame());
+      };
+      const tap = (n, vel = 80, hold = 0.05) => {
+        press(n, vel);
+        advance(hold);
+        release(n);
+        advance(0.05);
+      };
+      const tapWhite8 = (slot) => {
+        const whites = [60, 62, 64, 65, 67, 69, 71, 72];
+        tap(whites[slot]);
+      };
+
+      if (num === 5) {
+        press(62); press(61); press(60);
+      } else if (num === 6) {
+        press(60); press(61); press(62);
+      } else if (num === 7) {
+        press(54); press(53); press(52); press(51); press(60); press(59);
+      } else if (num === 8) {
+        press(58); press(57); press(56); press(55); press(56);
+      } else if (num === 13) {
+        inst.onInput({ type: 'noteOn', diamondDir: 'UL' }, midi.getFrame());
+      } else if (num === 14) {
+        inst.onInput({ type: 'noteOn', diamondDir: 'UR' }, midi.getFrame());
+      } else if (num === 15) {
+        inst.onInput({ type: 'noteOn', diamondDir: 'UL' }, midi.getFrame());
+      } else if (num === 16) {
+        inst.onInput({ type: 'noteOn', diamondDir: 'UL' }, midi.getFrame());
+        inst.onInput({ type: 'noteOn', diamondDir: 'UL' }, midi.getFrame());
+      } else if (num === 17) {
+        tapWhite8(4); advance(0.68); tapWhite8(3);
+      } else if (num === 18) {
+        tapWhite8(0);
+      } else if (num === 19) {
+        tapWhite8(0); tapWhite8(3); tapWhite8(0); tapWhite8(7); tapWhite8(3); tapWhite8(7);
+        advance(0.75); tapWhite8(1);
+      } else if (num === 20) {
+        tapWhite8(4); advance(0.68); advance(0.68);
+        press(64, 82); press(69, 82); advance(0.28);
+      } else if (num === 21) {
+        press(60); press(64);
+      } else if (num === 22) {
+        press(60); press(62); advance(0.32);
+      } else if (num === 23) {
+        press(60); press(62); press(64); advance(1.4);
+      } else if (num === 24) {
+        press(49); press(51); press(52);
+      } else if (num === 25) {
+        press(60); press(65);
+      } else if (num === 26) {
+        press(60); press(65);
+      } else if (num === 27) {
+        press(60); press(65); advance(1.3);
+        release(65); press(71); advance(1.3);
+        release(71); press(69); advance(1.3);
+        release(69); press(66); advance(0.24);
+      } else if (num === 28) {
+        press(60); press(71); advance(0.12);
+        release(71); press(67); advance(0.12);
+        release(67); press(64);
+      } else if (num === 29) {
+        // Winged Crane Sheet 2 mid-fold
+        tap(60); tap(64); tap(58); tap(66); advance(0.8);
+        press(61); press(63);
+      } else if (num === 30) {
+        // Parlor Dominoes Table 1 mid-chain
+        tap(59); tap(65); tap(55); tap(69); advance(0.8);
+        press(60); press(67);
+      } else if (num === 31) {
+        // Half-painted Azure Swallowtail wing
+        tap(64); tap(66);
+      } else if (num === 32) {
+        // Wayang Scene 1 cracked lens skewed alignment held
+        press(60); press(64); advance(0.55); release(60); release(64);
+        press(57); press(67); advance(0.55); release(57); release(67);
+        advance(0.75);
+        press(60); press(65);
+      } else if (num === 33) {
+        // Glowing molten gather on blowpipe
+        tap(60, 114); tap(62, 78);
+      } else if (num === 34) {
+        // End 2 takeout + stones resting near center house
+        tap(60, 78); advance(0.85);
+        tap(54, 112); tap(64, 78);
+      } else if (num === 35) {
+        // Rooftop cat leaping across Parisian mansards
+        tap(60, 78); advance(0.5); tap(62, 114);
+      } else if (num === 36) {
+        // 1954 Wood-Rail Bagatelle marble mid-chute
+        tap(60, 78); advance(0.45); tap(50, 32);
+      } else if (num === 37) {
+        // Lamplighter mid-terrace with lit golden lamps
+        tap(60); tap(62); tap(64); tap(65);
+      } else if (num === 38) {
+        // Emerald Nine-Ball Rack 2: balls 1 & 2 pocketed, aiming cue at ball 3!
+        tap(60); tap(62); tap(64); tap(65); tap(67); advance(0.85);
+        tap(69); tap(62);
+      } else if (num === 39) {
+        // Unicycle acrobat suspended mid-wire between hoops
+        tap(60); tap(64); tap(67);
+      } else if (num === 40) {
+        // Astronomical belltower on Clock 1 with Ruby Reversing Gear engaged
+        tap(60); tap(62); tap(64); tap(62); advance(0.8);
+        tap(60); tap(62);
+      } else if (num === 41) {
+        // Stained Glass Rose mid-cathedral bloom (Major lit, Minor charging)
+        press(60); press(64); press(67); advance(0.6);
+        release(60); release(64); release(67);
+        press(60); press(63); press(67); advance(0.25);
+      } else if (num === 42) {
+        // Tarot solitaire card sweeping toward foundation
+        press(60); press(64); press(67); advance(0.5);
+        release(60); release(64); release(67);
+        press(60); press(63); press(67); advance(0.18);
+      } else if (num === 43) {
+        // Lighthouse paper boat flooded tidal shoal + Open Fifth sail
+        press(60); press(63); press(67); advance(0.5);
+        release(60); release(63); release(67);
+        press(60); press(67); advance(0.45);
+      } else if (num === 44) {
+        // Keysmith Lock 1 flipped 1st inversion tumbler alignment
+        press(60); press(64); press(67); advance(0.65);
+        release(60); release(64); release(67);
+        advance(0.75);
+        press(64); press(67); press(72); advance(0.32);
+      } else if (num === 45) {
+        // Tugboat entering flooded Canal Lock
+        tap(64); press(48); advance(0.35);
+      } else if (num === 46) {
+        // Moroccan Backgammon mid bear-off
+        tap(67); press(48); advance(0.25);
+      } else if (num === 47) {
+        // Venetian Gondolier steering top lane between arched bridges
+        press(48); tap(62); tap(64); advance(0.25);
+      } else if (num === 48) {
+        // Keep 1 bell-ringer riding raised counterweight elevator
+        tap(67); tap(67); press(48); advance(0.4);
+      }
+
+      const holdPreview = new Set([20, 22, 24, 27, 28, 32, 41, 42, 43, 44]);
+      const settleDt = holdPreview.has(num) ? 0.004 : 0.016;
+      for (let i = 0; i < 18; i++) {
+        inst.update(settleDt, midi.getFrame());
+      }
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          const item = liveInstances.find((x) => x.canvas === e.target);
+          if (item) item.visible = e.isIntersecting;
+        }
+      },
+      { rootMargin: '320px' }
+    );
+
+    for (const ch of SHOWCASE_CHAPTERS) {
+      const sec = document.createElement('section');
+      sec.className = 'chapter-block';
+      sec.dataset.vol = String(ch.volume || 1);
+      const chPad = String(ch.chapter).padStart(2, '0');
+      sec.innerHTML = `
+        <div class="chapter-header">
+          <div class="chapter-title">Chapter ${chPad}: ${ch.name}</div>
+          <div class="chapter-mech">${ch.mechanicSummary}</div>
+        </div>
+      `;
+      const grid = document.createElement('div');
+      grid.className = 'grid';
+
+      for (const def of ch.worlds) {
+        const isVol2 = VOLUME2_NUMS.has(def.number);
+        const isTwist = def.slotInChapter === 4;
+        const card = document.createElement('article');
+        card.className = `card ${isTwist ? 'is-twist' : isVol2 ? 'is-new' : ''}`;
+
+        const role =
+          def.slotInChapter === 1
+            ? 'I · Start'
+            : def.slotInChapter === 4
+            ? 'IV · Twist'
+            : def.slotInChapter === 2
+            ? 'II · Shift'
+            : 'III · Craft';
+
+        const pillLabel = isTwist
+          ? 'Slot-4 Twist'
+          : isVol2
+          ? 'Volume II'
+          : 'Volume I';
+
+        card.innerHTML = `
+          <div class="thumb-wrap">
+            <canvas width="640" height="400"></canvas>
+            <span class="pill ${isTwist ? 'twist' : isVol2 ? 'new' : ''}">${pillLabel}</span>
+            <a class="play-link" href="./index.html?world=${def.id}">Play world ↗</a>
+          </div>
+          <div class="meta">
+            <div class="id-row"><span>#${String(def.number).padStart(3, '0')}</span><span>${role}</span></div>
+            <div class="title">${def.title}</div>
+            <div class="desc">${MECHANIC_SUMMARIES[def.number] || def.subtitle}</div>
+            <div class="votes">
+              <button data-v="KEEP">KEEP</button>
+              <button data-v="REWORK">REWORK</button>
+              <button data-v="CUT">CUT</button>
+            </div>
+          </div>
+        `;
+
+        const btns = card.querySelectorAll('.votes button');
+        btns.forEach((b) => {
+          b.addEventListener('click', () => {
+            const v = b.dataset.v;
+            verdicts.set(`#${String(def.number).padStart(3, '0')} ${def.title}`, v);
+            btns.forEach((x) => (x.className = ''));
+            b.classList.add(`active-${v.toLowerCase()}`);
+          });
+        });
+
+        const canvas = card.querySelector('canvas');
+        const ctx = canvas.getContext('2d');
+        const midi = new MidiControllerBus();
+        midi.setCalibration(48, 72);
+        const inst = def.create();
+        inst.init({ width: 640, height: 400, midi, foley: silentFoley });
+        stageMidActionPreview(def.number, inst, midi);
+        inst.render(ctx, 640, 400, midi.getFrame());
+
+        liveInstances.push({ num: def.number, inst, ctx, canvas, midi, visible: true });
+        observer.observe(canvas);
+        grid.appendChild(card);
+      }
+
+      sec.appendChild(grid);
+      mount.appendChild(sec);
+      sections.push(sec);
+    }
+
+    document.querySelectorAll('.btn.filter').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const vol = btn.dataset.vol;
+        document.querySelectorAll('.btn.filter').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        for (const sec of sections) {
+          sec.classList.toggle('hidden', vol !== 'all' && sec.dataset.vol !== vol);
+        }
+      });
+    });
+
+    const FREEZE_COMMIT_NUMS = new Set([20, 22, 24, 27, 28, 32, 41, 42, 43, 44]);
+    let last = performance.now();
+    function tick(now) {
+      const dt = Math.min(0.04, (now - last) / 1000);
+      last = now;
+      for (const item of liveInstances) {
+        if (!item.visible) continue;
+        const stepDt = FREEZE_COMMIT_NUMS.has(item.num) ? 0.0001 : dt;
+        item.inst.update(stepDt, item.midi.getFrame());
+        item.inst.render(item.ctx, 640, 400, item.midi.getFrame());
+      }
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+
+    document.getElementById('copy-notes').addEventListener('click', async (e) => {
+      const lines = [...verdicts.entries()].map(([k, v]) => `- ${k}: ${v}`);
+      const text = lines.length ? lines.join('\n') : 'No verdicts selected yet.';
+      await navigator.clipboard.writeText(text);
+      e.target.textContent = 'Copied ✓';
+      setTimeout(() => (e.target.textContent = 'Copy verdicts'), 1800);
+    });
+  </script>
+</body>
+</html>
