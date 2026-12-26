@@ -180,9 +180,9 @@ function drawContourLantern(ctx, cx, cy, r, dir, state, pulse = 0) {
     glow,
   });
 
-  // Crisp directional arrow inside lantern
+  // Crisp directional arrow inside lantern (isUp = true points UP to -Y)
   const s = rad * 0.44;
-  const sign = isUp ? -1 : 1;
+  const sign = isUp ? 1 : -1;
   ctx.beginPath();
   ctx.moveTo(cx, cy + sign * s * 0.9);
   ctx.lineTo(cx, cy - sign * s * 0.75);
@@ -242,7 +242,7 @@ export const palindromeClockWorld = {
     function startDemoChime() {
       const clk = CLOCKS[stageIdx];
       demoQueue = clk.demoNotes.map((note, idx) => ({
-        at: 0.08 + idx * 0.36,
+        at: 0.06 + idx * 0.26,
         note,
         bellIdx: clk.demoBells[idx] ?? idx % BELL_COUNT,
         lanternIdx: idx > 0 ? idx - 1 : -1,
@@ -351,7 +351,7 @@ export const palindromeClockWorld = {
           if (stepIdx === targets.length) {
             foley?.playChordBloom(stageIdx === 2 ? 'major' : 'fifth', note);
             if (stageIdx + 1 < CLOCKS.length) {
-              advanceTimer = 0.78;
+              advanceTimer = 0.55;
             } else {
               foley?.playWorldStinger('blueprint');
               clearHold = 0.01;
@@ -423,7 +423,7 @@ export const palindromeClockWorld = {
 
         if (clearHold > 0) {
           clearHold += step;
-          if (clearHold >= 1.38) return { cleared: true };
+          if (clearHold >= 0.85) return { cleared: true };
           return null;
         }
 
@@ -668,13 +668,22 @@ export const palindromeClockWorld = {
         const bridgeY = panelY + panelH * 0.52;
 
         if (eng > 0.15) {
-          // Crossed X reflection lines showing retrograde reversal + inversion
+          // Crossed X reflection lines showing reverse order + up/down flip
           ctx.beginPath();
           ctx.moveTo(bridgeX0, bridgeY - 22);
           ctx.lineTo(bridgeX1, bridgeY + 22);
           ctx.moveTo(bridgeX0, bridgeY + 22);
           ctx.lineTo(bridgeX1, bridgeY - 22);
           strokeInk(ctx, `rgba(242, 76, 107, ${0.42 * eng})`, 1.4, 6);
+
+          ctx.save();
+          ctx.font = '600 8.5px "IBM Plex Mono", monospace';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillStyle = PAL.rubyHi;
+          ctx.fillText('REVERSE', centerX, bridgeY - 30);
+          ctx.fillText('+ FLIP ↑⇄↓', centerX, bridgeY + 31);
+          ctx.restore();
         } else {
           // Straight forward transfer rail
           ctx.beginPath();
@@ -760,6 +769,37 @@ export const palindromeClockWorld = {
         });
 
         ctx.restore();
+      },
+
+      getPianoSpec() {
+        const clk = CLOCKS[stageIdx];
+        const targets = getTargetSteps(clk);
+        const highlights = [];
+        const arrows = {};
+        if (prevNote !== null && stepIdx >= 0 && stepIdx < targets.length) {
+          const wantUp = targets[stepIdx] === 'U';
+          highlights.push({ note: prevNote, color: PAL.brass, dot: true });
+          const lo = 48;
+          const hi = 72;
+          for (let n = lo; n <= hi; n++) {
+            if (wantUp && n > prevNote) {
+              arrows[n] = '↑';
+              highlights.push({ note: n, color: PAL.emerald, dot: false });
+            } else if (!wantUp && n < prevNote) {
+              arrows[n] = '↓';
+              highlights.push({ note: n, color: PAL.cobalt, dot: false });
+            }
+          }
+        }
+        return {
+          range: [48, 72],
+          highlights,
+          arrows,
+          leftNote:
+            prevNote !== null && stepIdx < targets.length
+              ? `NEXT: ${targets[stepIdx] === 'U' ? 'HIGHER ↑' : 'LOWER ↓'}`
+              : 'TAP ANY KEY',
+        };
       },
 
       destroy() {},

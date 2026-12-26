@@ -230,7 +230,7 @@ export const indigoDipWorksWorld = {
 
         if (clearHold > 0) {
           clearHold += dt;
-          if (clearHold >= 1.4) return { cleared: true };
+          if (clearHold >= 0.85) return { cleared: true };
         }
         return null;
       },
@@ -447,6 +447,18 @@ export const indigoDipWorksWorld = {
           color: INK.chalkSoft,
           accent: captionAccent,
         });
+      },
+
+      getPianoSpec() {
+        return {
+          range: [48, 72],
+          zones: [
+            { fromNote: 48, toNote: 55, label: 'INDIGO', color: '#4E86F5' },
+            { fromNote: 56, toNote: 63, label: 'CRIMSON', color: '#E85D75' },
+            { fromNote: 64, toNote: 72, label: 'RINSE', color: INK.chalkSoft },
+          ],
+          leftNote: '← DIP  → HOIST',
+        };
       },
 
       destroy() {},

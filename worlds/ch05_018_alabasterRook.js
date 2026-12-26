@@ -593,7 +593,7 @@ export const alabasterRookWorld = {
 
         if (clearHold > 0) {
           clearHold += dt;
-          if (clearHold >= 1.38) return { cleared: true };
+          if (clearHold >= 0.85) return { cleared: true };
         }
         return null;
       },
@@ -968,7 +968,7 @@ export const alabasterRookWorld = {
 
         let captionText =
           puzzleIdx === 0
-            ? "White keys C to C pick Files I to VIII. Tap another file to slide, or the rook's file to charge up."
+            ? 'Tap a numbered key 1 to 8 to slide sideways, or tap your current column to charge forward.'
             : puzzleIdx === 1
             ? 'Checkmate in two moves. Keep the rook out of reach of the opposing king.'
             : 'Checkmate in two moves. Leave the opposing king a legal reply so you avoid stalemate.';
@@ -988,6 +988,15 @@ export const alabasterRookWorld = {
           color: INK.chalkSoft,
           accent: captionAccent,
         });
+      },
+
+      getPianoSpec(frame) {
+        const anchor = frame?.octaveAnchorC ?? 60;
+        const keyLabels = {};
+        [0, 2, 4, 5, 7, 9, 11, 12].forEach((off, i) => {
+          keyLabels[anchor + off] = String(i + 1);
+        });
+        return { range: [48, 72], keyLabels, leftNote: 'ROOK: STRAIGHT LINES' };
       },
 
       destroy() {},

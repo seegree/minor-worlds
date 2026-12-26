@@ -44,24 +44,24 @@ const PAL = {
   warn: '#FF6B5A',
 };
 
-const WEATHER_HOLD = 0.38;
-const FIFTH_COOLDOWN = 0.45;
+const WEATHER_HOLD = 0.26;
+const FIFTH_COOLDOWN = 0.24;
 
 const COVES = [
   {
     name: 'Tidal Shoal',
     zones: ['launch', 'shoal', 'dock'],
-    introCaption: 'Hold a Minor chord to flood the dry shoal, then hold a Fifth twice to sail home.',
+    introCaption: 'Hold the Rain dot shape to flood the dry shoal, then hold the Wind shape to sail home.',
   },
   {
     name: 'Frozen Channel',
     zones: ['launch', 'ice', 'dock'],
-    introCaption: 'Hold a Major chord to melt the pack ice, then sail home with Fifths.',
+    introCaption: 'Hold the Sun dot shape to melt the pack ice, then sail home with the Wind shape.',
   },
   {
     name: 'Storm Harbor',
     zones: ['launch', 'shoal', 'fog', 'dock'],
-    introCaption: 'Flood the shoal with Minor, clear the fog with Major, and sail to the lighthouse with Fifths.',
+    introCaption: 'Flood the shoal (Rain), clear the fog (Sun), and sail to the lighthouse (Wind).',
   },
 ];
 
@@ -83,17 +83,17 @@ function detectWeatherQuality(frame) {
 }
 
 function qualityStyle(q) {
-  if (q === 'major') return { color: PAL.gold, rgb: PAL.goldRgb, label: 'Sun Beam (Major)' };
-  if (q === 'minor') return { color: PAL.violet, rgb: PAL.violetRgb, label: 'Rain Tide (Minor)' };
-  if (q === 'fifth') return { color: PAL.cyan, rgb: PAL.cyanRgb, label: 'Tailwind (Fifth)' };
+  if (q === 'major') return { color: PAL.gold, rgb: PAL.goldRgb, label: 'Sun Shape' };
+  if (q === 'minor') return { color: PAL.violet, rgb: PAL.violetRgb, label: 'Rain Shape' };
+  if (q === 'fifth') return { color: PAL.cyan, rgb: PAL.cyanRgb, label: 'Wind Shape' };
   return { color: INK.slate, rgb: '92, 102, 125', label: 'Calm' };
 }
 
 function hazardCaption(hazard) {
-  if (hazard === 'shoal') return 'Dry shoal ahead: hold a Minor chord to flood it.';
-  if (hazard === 'ice') return 'Pack ice ahead: hold a Major chord to melt it.';
-  if (hazard === 'fog') return 'Thick sea fog ahead: hold a Major chord to part it.';
-  return 'Hold a Fifth to sail the paper boat forward.';
+  if (hazard === 'shoal') return 'Dry shoal ahead: hold the violet Rain dot shape on any start key.';
+  if (hazard === 'ice') return 'Pack ice ahead: hold the gold Sun dot shape on any start key.';
+  if (hazard === 'fog') return 'Thick sea fog ahead: hold the gold Sun dot shape on any start key.';
+  return 'Hold the cyan Wind dot shape to sail forward.';
 }
 
 export const weathervaneKeeperWorld = {
@@ -316,7 +316,7 @@ export const weathervaneKeeperWorld = {
 
         if (clearHold > 0) {
           clearHold += step;
-          if (clearHold >= 1.38) return { cleared: true };
+          if (clearHold >= 0.85) return { cleared: true };
           return null;
         }
 
@@ -1010,9 +1010,9 @@ export const weathervaneKeeperWorld = {
         // Compact diegetic weather gauge strip under top-left header
         const legendY = 58;
         const pills = [
-          { q: 'major', label: 'Major: Sun (Melt/Fog)', color: PAL.gold },
-          { q: 'minor', label: 'Minor: Rain (Flood)', color: PAL.violet },
-          { q: 'fifth', label: 'Fifth: Sail +1', color: PAL.cyan },
+          { q: 'major', label: 'Sun: Melt/Fog', color: PAL.gold },
+          { q: 'minor', label: 'Rain: Flood', color: PAL.violet },
+          { q: 'fifth', label: 'Wind: Sail +1', color: PAL.cyan },
         ];
         ctx.save();
         ctx.font = '500 10px "IBM Plex Mono", monospace';
@@ -1046,7 +1046,7 @@ export const weathervaneKeeperWorld = {
           if (nextState === 'shoal' || nextState === 'ice' || nextState === 'fog') {
             captionText = hazardCaption(nextState);
           } else {
-            captionText = 'Channel clear ahead. Hold any open Fifth to sail forward.';
+            captionText = 'Channel clear ahead. Hold the cyan Wind dot shape to sail forward.';
           }
         }
 
@@ -1057,6 +1057,32 @@ export const weathervaneKeeperWorld = {
 
         ctx.restore();
       },
+
+      getPianoSpec(frame) {
+        const nextState = zoneStates[boatZone + 1];
+        const neededQ =
+          nextState === 'shoal'
+            ? 'minor'
+            : nextState === 'ice' || nextState === 'fog'
+              ? 'major'
+              : 'fifth';
+        const shapeOffs = neededQ === 'major' ? [0, 4, 7] : neededQ === 'minor' ? [0, 3, 7] : [0, 7];
+        const style = qualityStyle(neededQ);
+        const anchor = frame?.sortedNotes?.length ? clamp(frame.sortedNotes[0], 48, 60) : 60;
+        const highlights = shapeOffs
+          .map((off) => anchor + off)
+          .filter((n) => n >= 48 && n <= 72)
+          .map((n) => ({ note: n, color: style.color, dot: true }));
+        return {
+          range: [48, 72],
+          highlights,
+          holdProgress: weatherCharge > 0 ? clamp(weatherCharge / WEATHER_HOLD, 0, 1) : 0,
+          holdColor: chargingQuality ? qualityStyle(chargingQuality).color : style.color,
+          leftNote: `${style.label.toUpperCase()}`,
+        };
+      },
+
+      destroy() {},
     };
   },
 };

@@ -187,7 +187,7 @@ export const expressLiftWorld = {
         }
         if (clearHold > 0) {
           clearHold += dt;
-          if (clearHold >= 1.35) return { cleared: true };
+          if (clearHold >= 0.85) return { cleared: true };
         }
         return null;
       },
@@ -420,6 +420,18 @@ export const expressLiftWorld = {
           color: INK.chalkSoft,
           accent: captionAccent,
         });
+      },
+
+      getPianoSpec() {
+        return {
+          range: [48, 72],
+          zones: [
+            { fromNote: 48, toNote: 55, label: 'WEST', color: INK.cyan },
+            { fromNote: 56, toNote: 63, label: 'CENTER', color: INK.amber },
+            { fromNote: 64, toNote: 72, label: 'EAST', color: INK.emerald },
+          ],
+          leftNote: '← / → STEP: FLOOR ±1',
+        };
       },
 
       destroy() {},

@@ -43,13 +43,13 @@ const ENDS = [
     name: 'Open Draw',
     budget: 5,
     rivals: [],
-    caption: 'Throw medium (mf) in middle lane 3 to rest on the gold button.',
+    caption: 'Throw medium force in middle lane 3 to rest on the gold button.',
   },
   {
     name: 'Center Takeout',
     budget: 5,
     rivals: [{ id: 'r1', lane: 2, row: 2.0 }],
-    caption: 'Blast the ruby stone out of lane 3 with hard (f), then draw medium (mf) to the button.',
+    caption: 'Blast the ruby stone out of lane 3 with a hard press, then draw medium to the button.',
   },
   {
     name: 'Split-Guard Steal',
@@ -58,7 +58,7 @@ const ENDS = [
       { id: 'r1', lane: 1, row: 1.35 },
       { id: 'r2', lane: 3, row: 1.35 },
     ],
-    caption: 'Clear both ruby guards on lanes 2 and 4 with hard (f), then draw medium (mf) onto lane 3.',
+    caption: 'Clear both ruby guards on lanes 2 and 4 with hard presses, then draw medium on lane 3.',
   },
 ];
 
@@ -327,7 +327,7 @@ export const pebbleHouseWorld = {
 
         if (clearHold > 0) {
           clearHold += step;
-          if (clearHold >= 1.38) return { cleared: true };
+          if (clearHold >= 0.85) return { cleared: true };
           return null;
         }
 
@@ -369,7 +369,7 @@ export const pebbleHouseWorld = {
             } else if (activeShot.outcome === 'BUMP') {
               slideRowSpring.target = activeShot.restRow;
               slideSideSpring.target = activeShot.sideKick;
-              feedbackMsg = `Lane ${activeShot.lane + 1} is blocked. Blast the stone clear with hard (f).`;
+              feedbackMsg = `Lane ${activeShot.lane + 1} is blocked. Blast the stone clear with a hard press.`;
               feedbackTone = 'warn';
             }
           }
@@ -516,6 +516,20 @@ export const pebbleHouseWorld = {
           color: INK.chalkSoft,
           accent: captionAccent,
         });
+      },
+
+      getPianoSpec() {
+        return {
+          range: [48, 72],
+          showVelocity: true,
+          zones: [
+            { fromNote: 48, toNote: 52, label: '1', color: INK.slate },
+            { fromNote: 53, toNote: 57, label: '2', color: INK.cyan },
+            { fromNote: 58, toNote: 62, label: '3', color: INK.amber },
+            { fromNote: 63, toNote: 67, label: '4', color: INK.cyan },
+            { fromNote: 68, toNote: 72, label: '5', color: INK.slate },
+          ],
+        };
       },
 
       destroy() {},

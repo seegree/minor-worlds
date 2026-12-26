@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KEYWARE: 40-World Storyboard</title>
+  <title>KEYWARE: 32-World Storyboard</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
@@ -117,16 +117,19 @@
 
     .play-link {
       position: absolute;
-      bottom: 8px;
+      bottom: 20%;
       right: 8px;
       font-family: 'IBM Plex Mono', monospace;
       font-size: 10px;
       padding: 3px 8px;
-      background: rgba(5, 7, 12, 0.88);
-      border: 1px solid rgba(36, 230, 248, 0.65);
+      background: rgba(5, 7, 12, 0.9);
+      border: 1px solid rgba(36, 230, 248, 0.72);
       color: #24E6F8;
       text-decoration: none;
+      opacity: 0;
+      transition: opacity 0.15s;
     }
+    .thumb-wrap:hover .play-link, .play-link:focus { opacity: 1; }
     .play-link:hover { background: rgba(36, 230, 248, 0.2); }
 
     .meta { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
@@ -158,14 +161,14 @@
 <body>
   <header>
     <div>
-      <h1>KEYWARE: 40-WORLD STORYBOARD</h1>
-      <div class="sub">10 orthogonal keyboard chapters, 4 worlds each, rendered live from the game modules</div>
+      <h1>KEYWARE: 32-WORLD STORYBOARD</h1>
+      <div class="sub">10 keyboard chapters, 32 worlds rendered live with the new mini-piano strip</div>
     </div>
     <div class="header-actions">
       <div class="filter-group" role="group" aria-label="Filter by volume">
-        <button class="btn filter active" data-vol="all">All 40</button>
-        <button class="btn filter" data-vol="1">Volume I (Ch. 02-07)</button>
-        <button class="btn filter" data-vol="2">Volume II (Ch. 08-12)</button>
+        <button class="btn filter active" data-vol="all">All 32</button>
+        <button class="btn filter" data-vol="1">Volume I (18)</button>
+        <button class="btn filter" data-vol="2">Volume II (14)</button>
       </div>
       <a href="./index.html" class="btn secondary">Open anthology ↗</a>
       <button id="copy-notes" class="btn">Copy verdicts</button>
@@ -177,48 +180,41 @@
   <script type="module">
     import { SHOWCASE_CHAPTERS } from './worlds/registry.js';
     import { MidiControllerBus, physicalKeyPos, getDiamondDirection } from './engine/midiBus.js';
+    import { drawPianoDock, buildDefaultPianoSpec } from './engine/lineArt.js';
 
     const MECHANIC_SUMMARIES = {
       5: 'Roll the derrick along the ridge with any key, then step left one key at a time to drill past magma chambers.',
-      6: 'Pick West, Grand Concourse, or East Wing by keyboard zone, then step neighbor keys to move guests between floors.',
+      6: 'Pick West, Center, or East wing by keyboard zone, then step neighbor keys to move guests between floors.',
       7: 'Jump keys to move the silk banner between dye vats, then step left 1 to 5 times to dip the lower bands.',
       8: 'Bore beneath a midnight bank where solid steel armor guards the upper vault ceiling.',
-      13: 'Jump up-left or up-right on black keys (C#, D#) and down on white keys (C, D) to light flooded crystal pillars.',
-      14: 'Chain diagonal checker jumps across an obsidian salon board and crown a King to sweep backward.',
-      15: 'Step across volcanic ice and push quartz rune obelisks against walls or parked blocks on center altars.',
-      16: 'Climb celestial monoliths connected by glowing gyroscopic arches that alter gravity underfoot.',
-      17: 'Eight white keys (C to C) act as columns 1 to 8. Set up double-threat Connect-4 forks against the clockwork hand.',
-      18: 'Tap another file to slide the rook sideways, or tap the rook on its own file to charge vertically into mate.',
-      19: 'Tap source and destination bays from 1 to 8 to transfer ship containers within timber pier weight limits.',
-      20: 'Rotate desk mirrors with single taps, or hold two columns together to lower 50/50 calcite beam-splitters.',
+      13: 'Hop up-left or up-right on raised black keys and down on white keys to light flooded crystal pillars.',
+      14: 'Chain diagonal checker jumps across an obsidian salon board and crown a king to sweep backward.',
+      15: 'Step across volcanic ice and shove quartz blocks onto green seals using pillars or parked blocks.',
+      16: 'Climb celestial monoliths connected by glowing arches that flip your key arrows upside down.',
+      17: 'Eight numbered white keys act as columns 1 to 8. Set up double-threat Connect-4 forks.',
+      18: 'Tap a numbered key 1 to 8 to slide sideways, or tap your own column to charge forward into mate.',
+      19: 'Tap source and destination bays 1 to 8 to transfer ship containers within pier weight limits.',
+      20: 'Tap single keys to rotate desk mirrors, or hold two keys together to lower 50/50 glass beam-splitters.',
       21: 'Hold matching numbers of keys (10g each) on the right pan to steady the sloshing glass ampoule.',
       22: 'Hold 1 to 6 keys to draw that exact number of cards from the visible crystal shoe toward 21.',
-      23: 'Hold the right count of ballast keys so the cargo barge floats flush under the stone canal arch.',
-      24: 'Adjust air lift and ballast pressure valves to hold the bathysphere steady across three trench depths.',
-      25: 'Hold two keys to stretch the canyon bridge to match your hand span, then release both keys to drop it.',
+      24: 'Balance black upward-lift keys against white downward-sink keys to hold depth across three trenches.',
+      25: 'Hold two keys to size the canyon bridge, including black keys for .5 half-step rims. Release to drop.',
       26: 'Hold two keys to aim +1 to +7 lily pads ahead across downstream drift logs and koi switches.',
-      27: 'Measure beetles, moths, and orchids with brass calipers, using raised black keys for .5 half-unit precision.',
-      28: 'Clamp wide onto the outer knuckles of a locomotive scissor-jack, then walk fingers inward to raise the axle.',
-      29: 'Fold washi paper across center D by matching left and right mirror keys together on boat, crane, and moth sheets.',
-      30: 'Match left and right white-key steps from center D to snap missing bone dominoes into the table chain.',
-      31: 'Read the painted wing on the left of center D, then press matching mirror keys on the right to paint the twin wing.',
-      32: 'Align shadow puppets on a backlit screen with both hands, adjusting when the cracked lens bends the right beam.',
-      33: 'Strike softly (p = +1), medium (mf = +2), or firmly (f = +4) to inflate molten glass up to the dotted mold.',
-      34: 'Pick one of five curling lanes and vary strike force: soft for front guards, medium to draw, hard for takeouts.',
-      35: 'Prowl Parisian rooftops: soft steps tiptoe +1 silently, medium hops +2, and hard vaults +3 across alley gaps.',
-      36: 'Launch steel marbles through a 1954 wood-rail cabinet with gentle lane nudges and careful cabinet bumps.',
-      37: 'Walk smooth whole and half steps up and down Victorian terraces to light gaslamps along the harbor.',
-      38: 'Pocket every numbered pool ball in strict numerical order (1 to 7), banking around blockers with raised black keys.',
-      39: 'Swing a circus unicycle from hoop to hoop by playing rising thirds (+3/+4), fourths (+5), and fifths (+7).',
-      40: 'Repeat the clocktower bell contour starting on any key, unwinding forward chimes when the ruby gear engages.',
-      41: 'Hold major, minor, fifth, or octave shapes on any root key to bloom leaded cathedral rose petals.',
-      42: 'Clear exposed tarot solitaire cards by holding their matching harmonic grip until buried aces surface.',
-      43: 'Steer a paper boat home using major chords for sun, minor chords for rain tide, and open fifths for wind.',
-      44: 'Pick brass safe tumblers using major chord grips from any root, rotating into 1st and 2nd chord inversions.',
-      45: 'Hold any left-hand key to flood canal locks while right-hand taps chug the tugboat forward between water levels.',
-      46: 'Keep left hand open for Die A or hold left to switch to Die B, then tap right white keys 1 to 6 to bear off.',
-      47: 'Steer gondola lanes continuously with the left hand while alternating two right-hand keys to stroke the oar.',
-      48: 'Raise the keep elevator with the left hand while walking right, balancing coupled drawbridges and portcullis gates.',
+      28: 'Clamp wide onto the outer knuckles of a locomotive scissor-jack, then walk inward to raise the axle.',
+      29: 'Fold paper across the glowing center line by matching pairs left and right, plus a prism shift finale.',
+      30: 'Match left and right white-key steps from the fold line, inferring missing pips from neighboring tiles.',
+      33: 'Strike soft (+1), medium (+2), or hard (+4) to inflate molten glass up to the dotted mold.',
+      34: 'Pick one of five curling lanes and vary strike force: soft for guards, medium to draw, hard for takeouts.',
+      35: 'Prowl Parisian rooftops: soft steps tiptoe +1 silently, medium hops +2, and hard vaults +3 across gaps.',
+      36: 'Launch steel marbles through a 1954 wood-rail cabinet with gentle lane nudges and careful bumps.',
+      37: 'Walk smooth neighbor steps up and down foggy stone terraces to light gaslamps along the harbor.',
+      38: 'Pocket numbered balls 1 to 7 in order, clearing lanes to open raised black-key cushion banks.',
+      40: 'Repeat the clocktower arrow contour starting on any key, flipping order and direction on the ruby dial.',
+      41: 'Hold the matching glowing dot shape on any starting key to bloom leaded cathedral rose petals.',
+      43: 'Steer a paper boat home with Sun (melt/fog), Rain (flood), and Wind (sail) finger shapes.',
+      45: 'Hold any left-hand key to flood canal locks while right-hand taps chug the tugboat forward.',
+      47: 'Steer gondola lanes with the left hand while alternating two right-hand keys to stroke the oar.',
+      48: 'Raise the keep elevator with the left hand while walking right across drawbridges and gates.',
     };
 
     const VOLUME2_NUMS = new Set(Array.from({ length: 20 }, (_, i) => i + 29));
@@ -484,12 +480,22 @@
         const ctx = canvas.getContext('2d');
         const midi = new MidiControllerBus();
         midi.setCalibration(48, 72);
+        const dockH = 74;
+        const worldH = 400 - dockH;
         const inst = def.create();
-        inst.init({ width: 640, height: 400, midi, foley: silentFoley });
+        inst.init({ width: 640, height: worldH, midi, foley: silentFoley });
         stageMidActionPreview(def.number, inst, midi);
-        inst.render(ctx, 640, 400, midi.getFrame());
+        const frame0 = midi.getFrame();
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(0, 0, 640, worldH);
+        ctx.clip();
+        inst.render(ctx, 640, worldH, frame0);
+        ctx.restore();
+        const spec0 = inst.getPianoSpec?.(frame0) || buildDefaultPianoSpec(def, frame0);
+        drawPianoDock(ctx, 640, 400, dockH, frame0, spec0);
 
-        liveInstances.push({ num: def.number, inst, ctx, canvas, midi, visible: true });
+        liveInstances.push({ num: def.number, def, inst, ctx, canvas, midi, dockH, worldH, visible: true });
         observer.observe(canvas);
         grid.appendChild(card);
       }
@@ -518,8 +524,16 @@
       for (const item of liveInstances) {
         if (!item.visible) continue;
         const stepDt = FREEZE_COMMIT_NUMS.has(item.num) ? 0.0001 : dt;
-        item.inst.update(stepDt, item.midi.getFrame());
-        item.inst.render(item.ctx, 640, 400, item.midi.getFrame());
+        const fr = item.midi.getFrame();
+        item.inst.update(stepDt, fr);
+        item.ctx.save();
+        item.ctx.beginPath();
+        item.ctx.rect(0, 0, 640, item.worldH);
+        item.ctx.clip();
+        item.inst.render(item.ctx, 640, item.worldH, fr);
+        item.ctx.restore();
+        const spec = item.inst.getPianoSpec?.(fr) || buildDefaultPianoSpec(item.def, fr);
+        drawPianoDock(item.ctx, 640, 400, item.dockH, fr, spec);
       }
       requestAnimationFrame(tick);
     }

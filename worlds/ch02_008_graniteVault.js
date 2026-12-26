@@ -264,7 +264,7 @@ export const graniteVaultWorld = {
 
         if (clearHold > 0) {
           clearHold += dt;
-          if (clearHold >= 1.4) return { cleared: true };
+          if (clearHold >= 0.85) return { cleared: true };
         }
         return null;
       },
@@ -623,6 +623,24 @@ export const graniteVaultWorld = {
           color: INK.chalkSoft,
           accent: captionAccent,
         });
+      },
+
+      getPianoSpec(frame) {
+        const last = frame?.lastNote;
+        const highlights = [];
+        const arrows = {};
+        if (last !== null && last !== undefined) {
+          highlights.push({ note: last, color: INK.amber, dot: false });
+          if (last > 48) {
+            highlights.push({ note: last - 1, color: INK.cyan, dot: false });
+            arrows[last - 1] = '↓';
+          }
+          if (last < 72) {
+            highlights.push({ note: last + 1, color: INK.emerald, dot: false });
+            arrows[last + 1] = '→';
+          }
+        }
+        return { range: [48, 72], highlights, arrows, leftNote: '← DOWN  → RIGHT' };
       },
 
       destroy() {},

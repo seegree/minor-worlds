@@ -35,7 +35,7 @@ const PAL = {
   wood: '#8A5A36',
 };
 
-const ROLL_SPEED = 0.92;
+const ROLL_SPEED = 1.95;
 const SLAM_WINDOW = 1.2;
 
 const TABLES = [
@@ -368,7 +368,7 @@ export const tinCanAlleyWorld = {
 
         if (clearHold > 0) {
           clearHold += step;
-          if (clearHold >= 1.38) return { cleared: true };
+          if (clearHold >= 0.85) return { cleared: true };
           return null;
         }
 
@@ -551,6 +551,17 @@ export const tinCanAlleyWorld = {
           color: phase === 'TILT' ? PAL.crimson : INK.chalkSoft,
           accent: phase === 'TILT' ? PAL.crimson : PAL.tangerine,
         });
+      },
+
+      getPianoSpec() {
+        return {
+          range: [48, 72],
+          showVelocity: true,
+          zones: [
+            { fromNote: 48, toNote: 59, label: 'NUDGE LEFT', color: INK.cyan },
+            { fromNote: 60, toNote: 72, label: 'NUDGE RIGHT', color: INK.amber },
+          ],
+        };
       },
 
       destroy() {},

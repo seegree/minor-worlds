@@ -43,14 +43,14 @@ const STAGES = [
     hasCampfire: false,
   },
   {
-    caption: '',
-    chasms: [2, 6, 4],
+    caption: 'Match each canyon width by holding two keys at that exact spacing.',
+    chasms: [2, 5, 4],
     mesaWidths: [2.2, 1.75, 1.75, 2.25],
     hasCampfire: false,
   },
   {
-    caption: '',
-    chasms: [4, 7, 3],
+    caption: 'Half-step rim: pair a white key with a raised black key to reach .5 widths.',
+    chasms: [2.5, 4.5, 3.5],
     mesaWidths: [2.2, 1.75, 1.75, 2.75],
     hasCampfire: true,
   },
@@ -153,7 +153,7 @@ export const mesaPlankWorld = {
         walkFromU = surveyorU;
         walkToU = standPosForMesa(chasmIdx + 1, stg, layout);
         walkT = 0;
-        walkDur = 0.52 + committedSpan * 0.045;
+        walkDur = 0.34 + committedSpan * 0.025;
         stepBell = 0;
         foley?.playSurfaceStep(0.15);
       } else if (committedSpan < targetGap) {
@@ -180,7 +180,7 @@ export const mesaPlankWorld = {
       const rawSpan = frame.caliperSpan;
 
       if (heldCount >= 2 && rawSpan !== null && rawSpan !== undefined) {
-        const snapped = clamp(Math.round(rawSpan), 1, 8);
+        const snapped = clamp(Math.round(rawSpan * 2) / 2, 1, 8);
         if (snapped !== armedSpan) {
           armedSpan = snapped;
           plankLenSpring.target = armedSpan;
@@ -227,7 +227,7 @@ export const mesaPlankWorld = {
 
         if (clearHold > 0) {
           clearHold += dt;
-          if (clearHold >= 1.38) return { cleared: true };
+          if (clearHold >= 0.85) return { cleared: true };
           return null;
         }
 
@@ -456,6 +456,29 @@ export const mesaPlankWorld = {
               : null,
           yOffset: 18,
         });
+      },
+
+      getPianoSpec(frame) {
+        const activeGap = STAGES[stageIdx].chasms[chasmIdx];
+        const sorted = frame?.sortedNotes || [];
+        let spanPair = null;
+        let spanColor = PAL.turquoise;
+        if (sorted.length >= 2) {
+          spanPair = [sorted[0], sorted[sorted.length - 1]];
+          const spanVal = frame?.caliperSpan ?? 0;
+          spanColor = spanVal === activeGap ? '#34E89E' : PAL.terracotta;
+        } else if (stageIdx === 2 && activeGap !== undefined) {
+          // Sample white + raised black pair showing a .5 half-step reach
+          const targetEnd = activeGap === 2.5 ? 64 : activeGap === 4.5 ? 67 : 66;
+          spanPair = [60, targetEnd];
+          spanColor = PAL.ochre;
+        }
+        return {
+          range: [48, 72],
+          spanPair,
+          spanColor,
+          leftNote: activeGap !== undefined ? `GAP: ${activeGap}` : 'CLEARED',
+        };
       },
 
       destroy() {},

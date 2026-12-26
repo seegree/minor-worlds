@@ -349,7 +349,7 @@ export const celluloidFourWorld = {
 
         if (clearHold > 0) {
           clearHold += dt;
-          if (clearHold >= 1.38) return { cleared: true };
+          if (clearHold >= 0.85) return { cleared: true };
         }
         return null;
       },
@@ -686,7 +686,7 @@ export const celluloidFourWorld = {
 
         let captionText =
           boardIdx === 0
-            ? 'Eight white keys (C to C) drop discs into Columns 1 to 8. Connect four to win.'
+            ? 'Eight numbered white keys drop discs into Columns 1 to 8. Connect four to win.'
             : boardIdx === 1
             ? `Build a double threat with ${discsLeft} ${discsLeft === 1 ? 'disc' : 'discs'} left so the automaton cannot block both.`
             : `Watch horizontal and diagonal lines with ${discsLeft} ${discsLeft === 1 ? 'disc' : 'discs'} left.`;
@@ -707,6 +707,15 @@ export const celluloidFourWorld = {
           accent: captionAccent,
           yOffset: 16,
         });
+      },
+
+      getPianoSpec(frame) {
+        const anchor = frame?.octaveAnchorC ?? 60;
+        const keyLabels = {};
+        [0, 2, 4, 5, 7, 9, 11, 12].forEach((off, i) => {
+          keyLabels[anchor + off] = String(i + 1);
+        });
+        return { range: [48, 72], keyLabels, leftNote: 'COLS 1 TO 8' };
       },
 
       destroy() {},

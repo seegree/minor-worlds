@@ -195,7 +195,7 @@ export const relativityStairwellWorld = {
 
         if (clearHold > 0) {
           clearHold += dt;
-          if (clearHold >= 1.4) return { cleared: true };
+          if (clearHold >= 0.85) return { cleared: true };
         }
         return null;
       },
@@ -371,7 +371,7 @@ export const relativityStairwellWorld = {
 
         let captionText =
           chIdx === 0
-            ? 'Step with C#, D# (↖, ↗) and C, D (↙, ↘) to guide the lantern bearer to the amber beacon.'
+            ? 'Use the arrowed keys below to guide the bearer to the amber beacon. Watch for gravity flips.'
             : 'Follow the ridge and arches to reach the beacon on the far side.';
         let captionAccent = INK.cyan;
         if (voidTimer > 0) {
@@ -392,6 +392,22 @@ export const relativityStairwellWorld = {
           color: INK.chalkSoft,
           accent: captionAccent,
         });
+      },
+
+      getPianoSpec() {
+        const arrows = {};
+        const inv = typeof inverted === 'boolean' && inverted;
+        for (const base of [48, 60]) {
+          arrows[base + 1] = inv ? '↘' : '↖';
+          arrows[base + 3] = inv ? '↙' : '↗';
+          arrows[base + 0] = inv ? '↗' : '↙';
+          arrows[base + 2] = inv ? '↖' : '↘';
+        }
+        return {
+          range: [48, 72],
+          arrows,
+          leftNote: inv ? 'FLIPPED ARROWS' : 'NORMAL ARROWS',
+        };
       },
 
       destroy() {},

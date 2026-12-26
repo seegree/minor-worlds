@@ -301,7 +301,7 @@ export const tiledRooftopsWorld = {
 
         if (clearHold > 0) {
           clearHold += step;
-          if (clearHold >= 1.38) return { cleared: true };
+          if (clearHold >= 0.85) return { cleared: true };
           return null;
         }
 
@@ -436,6 +436,13 @@ export const tiledRooftopsWorld = {
           color: phase === 'WAKE' || phase === 'FALL' ? PAL.rose : INK.chalkSoft,
           accent: phase === 'WAKE' || phase === 'FALL' ? PAL.rose : PAL.periwinkle,
         });
+      },
+
+      getPianoSpec() {
+        return {
+          range: [48, 72],
+          showVelocity: true,
+        };
       },
 
       destroy() {},
@@ -909,9 +916,9 @@ function drawRooftopCat(ctx, x, y, opts) {
 
 function drawGaitLegend(ctx, w, y, activeTier) {
   const items = [
-    { tier: 'p', text: 'Soft (p) · +1 tiptoe', color: PAL.periwinkle },
-    { tier: 'mf', text: 'Medium (mf) · +2 leap', color: PAL.amber },
-    { tier: 'f', text: 'Hard (f) · +3 vault', color: PAL.rose },
+    { tier: 'p', text: 'Soft · +1 tiptoe', color: PAL.periwinkle },
+    { tier: 'mf', text: 'Medium · +2 leap', color: PAL.amber },
+    { tier: 'f', text: 'Hard · +3 vault', color: PAL.rose },
   ];
 
   ctx.save();

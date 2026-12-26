@@ -164,7 +164,7 @@ export const crystalTwentyOneWorld = {
 
         if (clearHold > 0) {
           clearHold += dt;
-          if (clearHold >= 1.4) return { cleared: true };
+          if (clearHold >= 0.85) return { cleared: true };
           return null;
         }
 
@@ -497,6 +497,14 @@ export const crystalTwentyOneWorld = {
               : null,
           yOffset: 16,
         });
+      },
+
+      getPianoSpec() {
+        return {
+          range: [48, 72],
+          showCount: true,
+          rightNote: 'Ace = 1 or 11 · Dealer 17',
+        };
       },
 
       destroy() {},

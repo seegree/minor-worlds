@@ -360,3 +360,431 @@ export function drawEquilibriumArc(ctx, cx, cy, radius, isBottom = false) {
   ctx.lineTo(cx, cy + dir * (radius - 4));
   strokeInk(ctx, INK.magenta, 1.6, 6);
 }
+
+// ===========================================================================
+// Universal Live Mini-Piano Dock (Dedicated Bottom Strip)
+// Teaches shapes, directions, distances, zones, and touch visually without
+// requiring note names or music theory jargon.
+// ===========================================================================
+
+const _BLACK_PCS = new Set([1, 3, 6, 8, 10]);
+function _isBlackNote(n) {
+  return _BLACK_PCS.has(((n % 12) + 12) % 12);
+}
+
+const _DEFAULT_OCT_WHITE_POS = [0.0, 0.5, 1.0, 1.5, 2.0, 3.0, 3.5, 4.0, 4.5, 5.0, 5.5, 6.0];
+function _physPos(n) {
+  return Math.floor(n / 12) * 7 + _DEFAULT_OCT_WHITE_POS[((n % 12) + 12) % 12];
+}
+
+export function buildDefaultPianoSpec(worldDef, frame) {
+  const ch = worldDef?.chapter || 0;
+  const spec = { range: [48, 72] };
+  if (ch === 4) {
+    spec.range = [48, 72];
+    const arrows = {};
+    for (const base of [48, 60]) {
+      arrows[base + 1] = '↖';
+      arrows[base + 3] = '↗';
+      arrows[base + 0] = '↙';
+      arrows[base + 2] = '↘';
+    }
+    spec.arrows = arrows;
+  } else if (ch === 5) {
+    const anchor = frame?.octaveAnchorC ?? 60;
+    const labels = {};
+    const whites = [0, 2, 4, 5, 7, 9, 11, 12];
+    whites.forEach((off, i) => {
+      labels[anchor + off] = String(i + 1);
+    });
+    spec.range = [48, 72];
+    spec.keyLabels = labels;
+  } else if (ch === 6) {
+    spec.showCount = true;
+  } else if (ch === 7) {
+    if (frame?.sortedNotes?.length >= 2) {
+      spec.spanPair = [frame.sortedNotes[0], frame.sortedNotes[frame.sortedNotes.length - 1]];
+    }
+  } else if (ch === 8) {
+    spec.mirrorAxis = frame?.mirrorAxisD ?? 62;
+  } else if (ch === 9) {
+    spec.showVelocity = true;
+  } else if (ch === 12) {
+    spec.splitNote = 60;
+  }
+  return spec;
+}
+
+export function drawPianoDock(ctx, w, h, dockH = 74, frame = null, spec = {}) {
+  const y0 = h - dockH;
+  const range = spec.range || [48, 72];
+  const minN = range[0];
+  const maxN = range[1];
+  const hasMidi = Boolean(frame?.hasHardwareMidi);
+  const latchOn = Boolean(frame?.latchMode);
+  const latchedSet = frame?.latchedNotes || new Set();
+  const heldMap = frame?.heldNotes || new Map();
+
+  // Dock backdrop & crisp top divider
+  ctx.save();
+  ctx.fillStyle = '#050810';
+  ctx.fillRect(0, y0, w, dockH);
+  ctx.beginPath();
+  ctx.moveTo(0, y0 + 0.5);
+  ctx.lineTo(w, y0 + 0.5);
+  strokeInk(ctx, 'rgba(92, 102, 125, 0.5)', 1.0, 0);
+
+  // Sleek hold progress bar along top edge of dock when holding to lock/cast
+  if (spec.holdProgress && spec.holdProgress > 0.01) {
+    const p = Math.max(0, Math.min(1, spec.holdProgress));
+    const col = spec.holdColor || INK.cyan;
+    ctx.fillStyle = col;
+    ctx.fillRect(0, y0, w * p, 2.5);
+  }
+
+  // Side control wings
+  const compact = w < 760;
+  const sideW = compact ? 102 : 148;
+  const padX = compact ? 10 : 18;
+  const pillH = 22;
+
+  // Left wing: Latch toggle [L] + Held count or Velocity readout
+  const latchRect = { x: padX, y: y0 + 10, w: compact ? 86 : 110, h: pillH };
+  ctx.beginPath();
+  ctx.roundRect(latchRect.x, latchRect.y, latchRect.w, latchRect.h, 4);
+  ctx.fillStyle = latchOn ? 'rgba(255, 176, 56, 0.22)' : 'rgba(14, 19, 30, 0.92)';
+  ctx.fill();
+  strokeInk(ctx, latchOn ? INK.amber : 'rgba(92, 102, 125, 0.5)', latchOn ? 1.4 : 1.0, latchOn ? 5 : 0);
+  ctx.font = `600 ${compact ? 9 : 10}px "IBM Plex Mono", monospace`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = latchOn ? INK.amber : INK.chalkSoft;
+  ctx.fillText(latchOn ? 'LATCH [L]: ON' : 'LATCH [L]', latchRect.x + latchRect.w * 0.5, latchRect.y + pillH * 0.5 + 0.5);
+
+  let clearRect = null;
+  if (latchedSet.size > 0) {
+    clearRect = { x: padX, y: y0 + 38, w: compact ? 86 : 110, h: 20 };
+    ctx.beginPath();
+    ctx.roundRect(clearRect.x, clearRect.y, clearRect.w, clearRect.h, 4);
+    ctx.fillStyle = 'rgba(255, 51, 133, 0.14)';
+    ctx.fill();
+    strokeInk(ctx, INK.magenta, 1.0, 0);
+    ctx.fillStyle = INK.magenta;
+    ctx.font = `600 ${compact ? 8.5 : 9}px "IBM Plex Mono", monospace`;
+    ctx.fillText(`CLEAR [P] (${latchedSet.size})`, clearRect.x + clearRect.w * 0.5, clearRect.y + 10.5);
+  } else if (spec.showVelocity) {
+    const tier = frame?.lastDynamicTier || 'mf';
+    const label = tier === 'p' ? 'SOFT' : tier === 'f' ? 'HARD' : 'MED';
+    const col = tier === 'p' ? INK.cyan : tier === 'f' ? INK.magenta : INK.amber;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.font = `600 ${compact ? 8.5 : 9.5}px "IBM Plex Mono", monospace`;
+    ctx.fillStyle = col;
+    const modHint = !hasMidi
+      ? frame?.spaceHeld
+        ? ' · Space'
+        : frame?.shiftHeld
+          ? ' · Shift'
+          : ''
+      : '';
+    ctx.fillText(`TOUCH: ${label}${modHint}`, padX, y0 + 44);
+    if (!hasMidi && !compact) {
+      ctx.fillStyle = INK.slate;
+      ctx.font = '500 8.5px "IBM Plex Mono", monospace';
+      ctx.fillText('Space=Soft  Shift=Hard', padX, y0 + 58);
+    }
+  } else if (spec.showCount || heldMap.size > 0) {
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.font = `600 ${compact ? 9 : 10}px "IBM Plex Mono", monospace`;
+    ctx.fillStyle = heldMap.size > 0 ? INK.cyan : INK.slate;
+    ctx.fillText(`HELD: ${heldMap.size}`, padX, y0 + 48);
+  } else if (spec.leftNote) {
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.font = `500 ${compact ? 8.5 : 9}px "IBM Plex Mono", monospace`;
+    ctx.fillStyle = INK.slate;
+    ctx.fillText(spec.leftNote, padX, y0 + 48);
+  }
+
+  // Right wing: Toggle strip [K] + mode/note legend
+  const toggleRect = { x: w - padX - (compact ? 78 : 96), y: y0 + 10, w: compact ? 78 : 96, h: pillH };
+  ctx.beginPath();
+  ctx.roundRect(toggleRect.x, toggleRect.y, toggleRect.w, toggleRect.h, 4);
+  ctx.fillStyle = 'rgba(14, 19, 30, 0.92)';
+  ctx.fill();
+  strokeInk(ctx, 'rgba(92, 102, 125, 0.5)', 1.0, 0);
+  ctx.font = `600 ${compact ? 9 : 10}px "IBM Plex Mono", monospace`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = INK.chalkSoft;
+  ctx.fillText('HIDE [K]', toggleRect.x + toggleRect.w * 0.5, toggleRect.y + pillH * 0.5 + 0.5);
+
+  ctx.textAlign = 'right';
+  ctx.textBaseline = 'middle';
+  ctx.font = `500 ${compact ? 8.5 : 9}px "IBM Plex Mono", monospace`;
+  if (spec.rightNote) {
+    ctx.fillStyle = INK.chalkSoft;
+    ctx.fillText(spec.rightNote, w - padX, y0 + 44);
+  } else if (!hasMidi) {
+    ctx.fillStyle = INK.slate;
+    ctx.fillText(compact ? 'QWERTY keys' : 'Esc: Menu · ⌫: Reset', w - padX, y0 + 44);
+  } else {
+    ctx.fillStyle = INK.cyan;
+    ctx.fillText('MIDI LIVE', w - padX, y0 + 44);
+  }
+
+  // Center Piano Keyboard Area
+  const whites = [];
+  const blacks = [];
+  for (let n = minN; n <= maxN; n++) {
+    if (_isBlackNote(n)) blacks.push(n);
+    else whites.push(n);
+  }
+
+  const maxKbW = Math.max(220, w - sideW * 2 - padX * 2 - 12);
+  const targetKbW = Math.min(maxKbW, whites.length * (compact ? 26 : 36));
+  const kbX = Math.round((w - targetKbW) * 0.5);
+  const hasZones = Array.isArray(spec.zones) && spec.zones.length > 0;
+  const topSpace = hasZones || spec.spanPair || spec.splitNote !== undefined ? 17 : 9;
+  const kbY = y0 + topSpace;
+  const kbH = Math.max(38, dockH - topSpace - 7);
+  const wkW = targetKbW / Math.max(1, whites.length);
+  const bkW = wkW * 0.62;
+  const bkH = kbH * 0.6;
+
+  // Map each MIDI note -> center X and rectangle
+  const keyRects = new Map();
+  whites.forEach((n, idx) => {
+    keyRects.set(n, { x: kbX + idx * wkW, y: kbY, w: wkW, h: kbH, cx: kbX + (idx + 0.5) * wkW, black: false });
+  });
+  blacks.forEach((n) => {
+    const leftW = keyRects.get(n - 1);
+    const rightW = keyRects.get(n + 1);
+    let cx = kbX;
+    if (leftW && rightW) cx = (leftW.x + leftW.w + rightW.x) * 0.5;
+    else if (leftW) cx = leftW.x + leftW.w;
+    else if (rightW) cx = rightW.x;
+    keyRects.set(n, { x: cx - bkW * 0.5, y: kbY, w: bkW, h: bkH, cx, black: true });
+  });
+
+  // Lookup highlight entries by MIDI note
+  const hlMap = new Map();
+  if (Array.isArray(spec.highlights)) {
+    for (const hl of spec.highlights) {
+      if (hl && hl.note !== undefined) hlMap.set(hl.note, hl);
+    }
+  }
+  const arrowMap = spec.arrows || {};
+  const labelMap = spec.keyLabels || {};
+
+  // Draw optional zone brackets above the keyboard
+  if (hasZones) {
+    ctx.font = `600 ${compact ? 7.5 : 8.5}px "IBM Plex Mono", monospace`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'bottom';
+    for (const z of spec.zones) {
+      const r0 = keyRects.get(z.fromNote);
+      const r1 = keyRects.get(z.toNote);
+      if (!r0 || !r1) continue;
+      const xL = Math.min(r0.x, r1.x) + 1;
+      const xR = Math.max(r0.x + r0.w, r1.x + r1.w) - 1;
+      const col = z.color || INK.cyan;
+      ctx.beginPath();
+      ctx.moveTo(xL, kbY - 2);
+      ctx.lineTo(xL, kbY - 5);
+      ctx.lineTo(xR, kbY - 5);
+      ctx.lineTo(xR, kbY - 2);
+      strokeInk(ctx, col, 1.3, 0);
+      ctx.fillStyle = col;
+      ctx.fillText(z.label || '', (xL + xR) * 0.5, kbY - 6);
+    }
+  }
+
+  // Draw white keys first
+  for (const n of whites) {
+    const kr = keyRects.get(n);
+    const held = heldMap.has(n);
+    const latched = latchedSet.has(n);
+    const hl = hlMap.get(n);
+    const fill = held
+      ? 'rgba(0, 229, 255, 0.36)'
+      : hl?.fill || (hl?.color ? 'rgba(20, 32, 48, 0.96)' : '#141B29');
+    const border = held
+      ? INK.cyan
+      : hl?.color || 'rgba(130, 148, 178, 0.48)';
+
+    ctx.beginPath();
+    ctx.roundRect(kr.x + 0.75, kr.y, kr.w - 1.5, kr.h, [0, 0, 3, 3]);
+    ctx.fillStyle = fill;
+    ctx.fill();
+    strokeInk(ctx, border, held || hl ? 1.5 : 0.9, held ? 6 : 0);
+
+    // QWERTY cap (strictly hidden when hardware MIDI is plugged in)
+    const qcap = !hasMidi ? frame?.noteToQwerty?.(n) || '' : '';
+    if (qcap && wkW >= 15) {
+      ctx.font = `500 ${wkW >= 24 ? 8 : 7}px "IBM Plex Mono", monospace`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'bottom';
+      ctx.fillStyle = held ? INK.chalk : 'rgba(165, 180, 208, 0.65)';
+      ctx.fillText(qcap, kr.cx, kr.y + kr.h - 2);
+    }
+
+    // Optional key label or directional arrow on white key
+    const arrow = arrowMap[n];
+    const kl = labelMap[n];
+    const centerY = kr.y + (qcap ? kr.h * 0.64 : kr.h * 0.72);
+    if (arrow) {
+      ctx.font = `700 ${Math.max(10, Math.min(13, wkW * 0.46))}px "IBM Plex Mono", monospace`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = held ? INK.chalk : hl?.color || INK.cyan;
+      ctx.fillText(arrow, kr.cx, centerY);
+    } else if (kl) {
+      ctx.font = `700 ${Math.max(8.5, Math.min(10.5, wkW * 0.38))}px "IBM Plex Mono", monospace`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = held ? INK.chalk : hl?.color || INK.chalkSoft;
+      ctx.fillText(kl, kr.cx, centerY);
+    } else if (hl?.dot !== false && hl?.color) {
+      ctx.beginPath();
+      ctx.arc(kr.cx, centerY - 2, Math.max(3, Math.min(4.8, wkW * 0.16)), 0, Math.PI * 2);
+      ctx.fillStyle = hl.color;
+      ctx.fill();
+    }
+
+    // Small amber latch pin if note is latched
+    if (latched) {
+      ctx.beginPath();
+      ctx.arc(kr.cx, kr.y + 5, 2.4, 0, Math.PI * 2);
+      ctx.fillStyle = INK.amber;
+      ctx.fill();
+    }
+  }
+
+  // Draw raised black keys on top
+  for (const n of blacks) {
+    const kr = keyRects.get(n);
+    const held = heldMap.has(n);
+    const latched = latchedSet.has(n);
+    const hl = hlMap.get(n);
+    const fill = held
+      ? 'rgba(0, 229, 255, 0.78)'
+      : hl?.color
+        ? '#1A2438'
+        : '#080B12';
+    const border = held
+      ? INK.chalk
+      : hl?.color || 'rgba(130, 148, 178, 0.6)';
+
+    ctx.beginPath();
+    ctx.roundRect(kr.x, kr.y, kr.w, kr.h, [0, 0, 2.5, 2.5]);
+    ctx.fillStyle = fill;
+    ctx.fill();
+    strokeInk(ctx, border, held || hl ? 1.5 : 0.9, held ? 6 : 0);
+
+    const arrow = arrowMap[n];
+    const kl = labelMap[n];
+    const qcap = !hasMidi ? frame?.noteToQwerty?.(n) || '' : '';
+
+    if (arrow) {
+      ctx.font = `700 ${Math.max(8.5, Math.min(11, bkW * 0.58))}px "IBM Plex Mono", monospace`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = held ? '#050810' : hl?.color || INK.amber;
+      ctx.fillText(arrow, kr.cx, kr.y + kr.h * 0.42);
+    } else if (kl) {
+      ctx.font = `700 8px "IBM Plex Mono", monospace`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = held ? '#050810' : hl?.color || INK.amber;
+      ctx.fillText(kl, kr.cx, kr.y + kr.h * 0.4);
+    } else if (hl?.dot !== false && hl?.color) {
+      ctx.beginPath();
+      ctx.arc(kr.cx, kr.y + kr.h * 0.4, Math.max(2.6, Math.min(4, bkW * 0.2)), 0, Math.PI * 2);
+      ctx.fillStyle = hl.color;
+      ctx.fill();
+    }
+
+    if (qcap && bkW >= 12) {
+      ctx.font = '500 7px "IBM Plex Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'bottom';
+      ctx.fillStyle = held ? '#050810' : 'rgba(180, 194, 218, 0.72)';
+      ctx.fillText(qcap, kr.cx, kr.y + kr.h - 2);
+    }
+
+    if (latched) {
+      ctx.beginPath();
+      ctx.arc(kr.cx, kr.y + 4, 2.1, 0, Math.PI * 2);
+      ctx.fillStyle = INK.amber;
+      ctx.fill();
+    }
+  }
+
+  // Optional symmetry mirror axis line (no note name!)
+  if (spec.mirrorAxis !== undefined && keyRects.has(spec.mirrorAxis)) {
+    const mr = keyRects.get(spec.mirrorAxis);
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(mr.cx, kbY - 5);
+    ctx.lineTo(mr.cx, kbY + kbH + 2);
+    strokeInk(ctx, '#F05E54', 2.0, 6);
+    ctx.font = '600 8px "IBM Plex Mono", monospace';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'bottom';
+    ctx.fillStyle = '#F05E54';
+    ctx.fillText('FOLD', mr.cx, kbY - 6);
+    ctx.restore();
+  }
+
+  // Optional left/right hand split divider
+  if (spec.splitNote !== undefined && keyRects.has(spec.splitNote)) {
+    const sr = keyRects.get(spec.splitNote);
+    const sx = sr.x;
+    ctx.save();
+    ctx.setLineDash([3, 3]);
+    ctx.beginPath();
+    ctx.moveTo(sx, kbY - 4);
+    ctx.lineTo(sx, kbY + kbH + 2);
+    strokeInk(ctx, INK.amber, 1.5, 0);
+    ctx.setLineDash([]);
+    ctx.font = '600 7.5px "IBM Plex Mono", monospace';
+    ctx.textBaseline = 'bottom';
+    ctx.textAlign = 'right';
+    ctx.fillStyle = INK.cyan;
+    ctx.fillText('LEFT HAND', sx - 6, kbY - 4);
+    ctx.textAlign = 'left';
+    ctx.fillStyle = INK.amber;
+    ctx.fillText('RIGHT HAND', sx + 6, kbY - 4);
+    ctx.restore();
+  }
+
+  // Optional Vernier span caliper bracket above 2 keys
+  if (Array.isArray(spec.spanPair) && spec.spanPair.length === 2) {
+    const rA = keyRects.get(spec.spanPair[0]);
+    const rB = keyRects.get(spec.spanPair[1]);
+    if (rA && rB) {
+      const xL = Math.min(rA.cx, rB.cx);
+      const xR = Math.max(rA.cx, rB.cx);
+      const spanVal =
+        spec.spanLabel !== undefined
+          ? String(spec.spanLabel)
+          : String(Math.round(Math.abs(_physPos(spec.spanPair[1]) - _physPos(spec.spanPair[0])) * 2) / 2);
+      ctx.beginPath();
+      ctx.moveTo(xL, kbY - 1);
+      ctx.lineTo(xL, kbY - 6);
+      ctx.lineTo(xR, kbY - 6);
+      ctx.lineTo(xR, kbY - 1);
+      strokeInk(ctx, spec.spanColor || INK.cyan, 1.5, 4);
+      ctx.font = '600 8.5px "IBM Plex Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'bottom';
+      ctx.fillStyle = spec.spanColor || INK.cyan;
+      ctx.fillText(`SPAN ${spanVal}`, (xL + xR) * 0.5, kbY - 7);
+    }
+  }
+
+  ctx.restore();
+  return { latchRect, toggleRect, clearRect };
+}

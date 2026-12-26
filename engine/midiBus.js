@@ -32,6 +32,34 @@ const QWERTY_MAP = {
   KeyI: 72,
 };
 
+export const NOTE_TO_QWERTY = {
+  48: 'Z',
+  49: 'S',
+  50: 'X',
+  51: 'D',
+  52: 'C',
+  53: 'V',
+  54: 'G',
+  55: 'B',
+  56: 'H',
+  57: 'N',
+  58: 'J',
+  59: 'M',
+  60: 'Q',
+  61: '2',
+  62: 'W',
+  63: '3',
+  64: 'E',
+  65: 'R',
+  66: '5',
+  67: 'T',
+  68: '6',
+  69: 'Y',
+  70: '7',
+  71: 'U',
+  72: 'I',
+};
+
 const KNOWN_CONTROLLERS = [
   { regex: /\b88\b|hammer\s*88|fp-?(?:10|30|60|90)|p-?(?:45|125|145|225)/i, min: 21, max: 108, keys: 88 },
   { regex: /\b76\b|\b73\b/i, min: 28, max: 103, keys: 76 },
@@ -192,6 +220,50 @@ export class MidiControllerBus {
     this._qwertyDown = new Set();
     this._spaceHeld = false;
     this._shiftHeld = false;
+
+    // Accessibility: Hold-Latch mode & live piano strip toggle
+    this.latchMode = false;
+    this._latchedNotes = new Set();
+    this.showPianoGuide = true;
+
+    // Live feedback telemetry for dock overlays
+    this.lastNote = null;
+    this.lastVelocity = 78;
+    this.lastDynamicTier = 'mf';
+    this.lastNoteAt = 0;
+  }
+
+  toggleLatch() {
+    this.latchMode = !this.latchMode;
+    if (!this.latchMode) {
+      this.clearLatched();
+    } else {
+      this._emit({ type: 'latchChanged', latchMode: true });
+    }
+    return this.latchMode;
+  }
+
+  clearLatched() {
+    const toRelease = [...this._latchedNotes];
+    this._latchedNotes.clear();
+    for (const n of toRelease) {
+      if (this.heldNotes.has(n)) {
+        this.heldNotes.delete(n);
+        this._emit({
+          type: 'noteOff',
+          note: n,
+          isBlack: isBlackKey(n),
+          normX: this.normX(n),
+        });
+      }
+    }
+    this._emit({ type: 'latchChanged', latchMode: this.latchMode });
+  }
+
+  togglePianoGuide() {
+    this.showPianoGuide = !this.showPianoGuide;
+    this._emit({ type: 'guideChanged', showPianoGuide: this.showPianoGuide });
+    return this.showPianoGuide;
   }
 
   get hasHardwareMidi() {
@@ -334,6 +406,23 @@ export class MidiControllerBus {
       if (!e.repeat) this._emit({ type: 'menuConfirm' });
       return;
     }
+    if (e.code === 'KeyK') {
+      e.preventDefault();
+      if (!e.repeat) this.togglePianoGuide();
+      return;
+    }
+    if (e.code === 'KeyL') {
+      e.preventDefault();
+      if (!e.repeat) this.toggleLatch();
+      return;
+    }
+    if (e.code === 'Slash' || e.code === 'KeyP') {
+      if (this._latchedNotes.size > 0) {
+        e.preventDefault();
+        if (!e.repeat) this.clearLatched();
+        return;
+      }
+    }
 
     // Musical QWERTY fallback keys are strictly inactive when hardware MIDI is connected
     if (this.hasHardwareMidi) return;
@@ -388,6 +477,19 @@ export class MidiControllerBus {
       if (note > this.maxNote) this.maxNote = note;
     }
 
+    // In Hold-Latch mode, tapping an already-latched key unlatches & releases it
+    if (this.latchMode && this._latchedNotes.has(note)) {
+      this._latchedNotes.delete(note);
+      this.heldNotes.delete(note);
+      this._emit({
+        type: 'noteOff',
+        note,
+        isBlack: isBlackKey(note),
+        normX: this.normX(note),
+      });
+      return;
+    }
+
     const black = isBlackKey(note);
     const nx = this.normX(note);
 
@@ -397,6 +499,14 @@ export class MidiControllerBus {
       normX: nx,
       isBlack: black,
     });
+    if (this.latchMode) {
+      this._latchedNotes.add(note);
+    }
+
+    this.lastNote = note;
+    this.lastVelocity = velocity;
+    this.lastDynamicTier = getDynamicTier(velocity);
+    this.lastNoteAt = now;
 
     // Update smart 8-white-key octave window [anchorC .. anchorC + 12]
     if (!black) {
@@ -456,6 +566,8 @@ export class MidiControllerBus {
 
   _noteOff(note) {
     if (!this.heldNotes.has(note)) return;
+    // Keep key logically held while latched in Hold-Latch mode
+    if (this._latchedNotes.has(note)) return;
     const now = performance.now();
     this.heldNotes.delete(note);
 
@@ -551,6 +663,17 @@ export class MidiControllerBus {
       escapeHoldProgress: this.escapeHoldProgress,
       hasHardwareMidi: this.hasHardwareMidi,
       deviceSummary: this.deviceSummary,
+      latchMode: this.latchMode,
+      latchedNotes: this._latchedNotes,
+      latchedCount: this._latchedNotes.size,
+      showPianoGuide: this.showPianoGuide,
+      lastNote: this.lastNote,
+      lastVelocity: this.lastVelocity,
+      lastDynamicTier: this.lastDynamicTier,
+      lastNoteAt: this.lastNoteAt,
+      spaceHeld: this._spaceHeld,
+      shiftHeld: this._shiftHeld,
+      noteToQwerty: (n) => NOTE_TO_QWERTY[n] || '',
       normX: (n) => this.normX(n),
       physicalPos: (n) => physicalKeyPos(n),
       columnIndex: (n, cols) => this.columnIndex(n, cols),

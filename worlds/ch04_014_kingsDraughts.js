@@ -224,7 +224,7 @@ export const kingsDraughtsWorld = {
         }
         if (clearHold > 0) {
           clearHold += dt;
-          if (clearHold >= 1.35) return { cleared: true };
+          if (clearHold >= 0.85) return { cleared: true };
         }
         return null;
       },
@@ -424,8 +424,8 @@ export const kingsDraughtsWorld = {
 
         let captionText =
           boardIdx === 0
-            ? `Captured ${capturedCount} of ${b.needCaptures}. Black keys (C#, D#) jump ↖ or ↗; reach the far row to crown a king.`
-            : `Captured ${capturedCount} of ${b.needCaptures}. Black keys (C#, D#) jump ↖ or ↗; crowned kings also jump ↙ or ↘ with C or D.`;
+            ? `Captured ${capturedCount} of ${b.needCaptures}. Arrowed black keys jump ↖ or ↗; reach the far row to crown a king.`
+            : `Captured ${capturedCount} of ${b.needCaptures}. Black keys jump ↖ or ↗; crowned kings also jump ↙ or ↘ with white keys.`;
         let captionAccent = INK.amber;
         if (stuckTimer > 0) {
           captionText = 'No jumps left. Resetting the board.';
@@ -443,6 +443,17 @@ export const kingsDraughtsWorld = {
           accent: captionAccent,
           yOffset: 15,
         });
+      },
+
+      getPianoSpec() {
+        const arrows = {};
+        for (const base of [48, 60]) {
+          arrows[base + 1] = '↖';
+          arrows[base + 3] = '↗';
+          arrows[base + 0] = '↙';
+          arrows[base + 2] = '↘';
+        }
+        return { range: [48, 72], arrows, leftNote: 'KINGS JUMP BOTH WAYS' };
       },
 
       destroy() {},

@@ -1,4 +1,4 @@
-// worlds/registry.js — 10-Chapter Orthogonal MIDI Registry (40 Nocturne Cinema Worlds)
+// worlds/registry.js — 10-Chapter Orthogonal MIDI Registry (32 Accessible Nocturne Worlds)
 
 import { strataDiggerWorld } from './ch02_005_strataDigger.js';
 import { expressLiftWorld } from './ch02_006_expressLift.js';
@@ -17,18 +17,14 @@ import { calciteBenchWorld } from './ch05_020_calciteBench.js';
 
 import { apothecaryBalanceWorld } from './ch06_021_apothecaryBalance.js';
 import { crystalTwentyOneWorld } from './ch06_022_crystalTwentyOne.js';
-import { ferryWaterlineWorld } from './ch06_023_ferryWaterline.js';
 import { bathysphereTrimWorld } from './ch06_024_bathysphereTrim.js';
 
 import { mesaPlankWorld } from './ch07_025_mesaPlank.js';
 import { bullfrogCrossingWorld } from './ch07_026_bullfrogCrossing.js';
-import { vernierBotanistWorld } from './ch07_027_vernierBotanist.js';
 import { scissorJackPitWorld } from './ch07_028_scissorJackPit.js';
 
 import { paperCraneWorld } from './ch08_029_paperCrane.js';
 import { parlorDominoesWorld } from './ch08_030_parlorDominoes.js';
-import { butterflyTaxonomyWorld } from './ch08_031_butterflyTaxonomy.js';
-import { shadowPuppetryWorld } from './ch08_032_shadowPuppetry.js';
 
 import { glassBlowerWorld } from './ch09_033_glassBlower.js';
 import { pebbleHouseWorld } from './ch09_034_pebbleHouse.js';
@@ -37,16 +33,12 @@ import { tinCanAlleyWorld } from './ch09_036_tinCanAlley.js';
 
 import { lamplightersWalkWorld } from './ch10_037_lamplightersWalk.js';
 import { emeraldNineBallWorld } from './ch10_038_emeraldNineBall.js';
-import { tightropeArpeggioWorld } from './ch10_039_tightropeArpeggio.js';
 import { palindromeClockWorld } from './ch10_040_palindromeClock.js';
 
 import { stainedGlassRoseWorld } from './ch11_041_stainedGlassRose.js';
-import { solitaireHarmonyWorld } from './ch11_042_solitaireHarmony.js';
 import { weathervaneKeeperWorld } from './ch11_043_weathervaneKeeper.js';
-import { keysmithsInversionWorld } from './ch11_044_keysmithsInversion.js';
 
 import { canalLocksWorld } from './ch12_045_canalLocks.js';
-import { backgammonDuelWorld } from './ch12_046_backgammonDuel.js';
 import { gondolaOarsmanWorld } from './ch12_047_gondolaOarsman.js';
 import { counterweightKeepWorld } from './ch12_048_counterweightKeep.js';
 
@@ -54,82 +46,82 @@ export const SHOWCASE_CHAPTERS = [
   {
     chapter: 2,
     volume: 1,
-    act: 'Volume I: Spatial Geometry',
+    act: 'Volume I: Space & Span',
     name: 'CROSS-SECTION & DEPTH DRILL',
-    mechanicSummary: 'Pick a spot across the keyboard, then step left or right to dig deeper',
+    mechanicSummary: 'Pick a spot across the keys, then step left or right to dig deeper',
     worlds: [strataDiggerWorld, expressLiftWorld, indigoDipWorksWorld, graniteVaultWorld],
   },
   {
     chapter: 4,
     volume: 1,
-    act: 'Volume I: Spatial Geometry',
+    act: 'Volume I: Space & Span',
     name: 'THE ISOMETRIC DIAMOND',
-    mechanicSummary: 'Two black keys (C#, D#) jump up-left or up-right; white keys below jump down',
+    mechanicSummary: 'Raised black keys hop up-left or up-right; white keys below hop down',
     worlds: [pyramidTilesWorld, kingsDraughtsWorld, obsidianRinkWorld, relativityStairwellWorld],
   },
   {
     chapter: 5,
     volume: 1,
-    act: 'Volume I: Spatial Geometry',
-    name: 'THE OCTAVE FILE',
-    mechanicSummary: 'Eight neighboring white keys (C to C) act as columns 1 to 8',
+    act: 'Volume I: Space & Span',
+    name: 'THE EIGHT-KEY ROW',
+    mechanicSummary: 'Eight neighboring white keys act as numbered columns 1 to 8',
     worlds: [celluloidFourWorld, alabasterRookWorld, gantryBay8World, calciteBenchWorld],
   },
   {
     chapter: 6,
     volume: 1,
-    act: 'Volume I: Quantity & Weight',
+    act: 'Volume I: Weight & Count',
     name: 'POLYPHONIC COUNTING',
-    mechanicSummary: 'Hold any number of keys at once to add weights, draw cards, or sink cargo',
-    worlds: [apothecaryBalanceWorld, crystalTwentyOneWorld, ferryWaterlineWorld, bathysphereTrimWorld],
+    mechanicSummary: 'Hold multiple keys at once to weigh, draw, or balance buoyant air',
+    worlds: [apothecaryBalanceWorld, crystalTwentyOneWorld, bathysphereTrimWorld],
   },
   {
     chapter: 7,
     volume: 1,
-    act: 'Volume I: Quantity & Span',
-    name: 'THE VERNIER HAND',
-    mechanicSummary: 'Hold two keys to measure real keybed distance, with raised black keys for .5 precision',
-    worlds: [mesaPlankWorld, bullfrogCrossingWorld, vernierBotanistWorld, scissorJackPitWorld],
+    act: 'Volume I: Weight & Count',
+    name: 'THE KEYBED SPAN',
+    mechanicSummary: 'Hold two keys to measure real distance, with black keys for half steps',
+    worlds: [mesaPlankWorld, bullfrogCrossingWorld, scissorJackPitWorld],
   },
   {
     chapter: 8,
     volume: 2,
     act: 'Volume II: Mirror & Touch',
     name: 'THE MIRROR HANDS',
-    mechanicSummary: 'Use center D as a folding line to mirror symmetric shapes with both hands',
-    worlds: [paperCraneWorld, parlorDominoesWorld, butterflyTaxonomyWorld, shadowPuppetryWorld],
+    mechanicSummary: 'Fold symmetrically across the glowing center line with both hands',
+    worlds: [paperCraneWorld, parlorDominoesWorld],
   },
   {
     chapter: 9,
     volume: 2,
     act: 'Volume II: Mirror & Touch',
     name: 'THE TOUCH & WEIGHT',
-    mechanicSummary: 'Strike softly (p), medium (mf), or firmly (f) to shape puffs, throws, and leaps',
+    mechanicSummary: 'Press softly, medium, or hard to control puffs, throws, and leaps',
     worlds: [glassBlowerWorld, pebbleHouseWorld, tiledRooftopsWorld, tinCanAlleyWorld],
   },
   {
     chapter: 10,
     volume: 2,
-    act: 'Volume II: Musical Motion',
+    act: 'Volume II: Motion & Aim',
     name: 'THE LADDER & RUN',
-    mechanicSummary: 'Chain half steps, scale runs, arpeggio skips, and numbered pocket shots',
-    worlds: [lamplightersWalkWorld, emeraldNineBallWorld, tightropeArpeggioWorld, palindromeClockWorld],
+    mechanicSummary: 'Step across neighbor keys, bank pocket shots, and flip melodic arrows',
+    worlds: [lamplightersWalkWorld, emeraldNineBallWorld, palindromeClockWorld],
   },
   {
     chapter: 11,
     volume: 2,
-    act: 'Volume II: Harmony',
-    name: 'THE HARMONIC GRIP',
-    mechanicSummary: 'Hold major, minor, fifth, and octave shapes anywhere on the keys to trigger effects',
-    worlds: [stainedGlassRoseWorld, solitaireHarmonyWorld, weathervaneKeeperWorld, keysmithsInversionWorld],
+    act: 'Volume II: Shapes',
+    name: 'THE FINGER SHAPES',
+    mechanicSummary: 'Press matching colored dot shapes anywhere along the keyboard',
+    worlds: [stainedGlassRoseWorld, weathervaneKeeperWorld],
   },
   {
     chapter: 12,
     volume: 2,
     act: 'Volume II: Two Hands',
     name: 'THE TWO-HAND ENGINE',
-    mechanicSummary: 'Hold or toggle mechanisms with the left hand while the right hand steers and acts',
-    worlds: [canalLocksWorld, backgammonDuelWorld, gondolaOarsmanWorld, counterweightKeepWorld],
+    mechanicSummary: 'Hold left-hand switches while steering and acting with the right hand',
+    worlds: [canalLocksWorld, gondolaOarsmanWorld, counterweightKeepWorld],
   },
 ];
 

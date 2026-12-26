@@ -380,7 +380,7 @@ export const obsidianRinkWorld = {
         for (const [au, av] of s.altars) {
           const ap = proj(au, av);
           const sealed = blocks.some((b) => b.u === au && b.v === av);
-          drawLightPool(ctx, ap.x, ap.y, tw * 0.85, sealed ? '60, 232, 181' : '143, 107, 255', 0.25);
+          drawLightPool(ctx, ap.x, ap.y, tw * 0.85, '60, 232, 181', sealed ? 0.32 : 0.18);
 
           ctx.beginPath();
           ctx.moveTo(ap.x, ap.y - th * 0.68);
@@ -388,14 +388,46 @@ export const obsidianRinkWorld = {
           ctx.lineTo(ap.x, ap.y + th * 0.68);
           ctx.lineTo(ap.x - tw * 0.68, ap.y);
           ctx.closePath();
-          ctx.fillStyle = sealed ? 'rgba(60, 232, 181, 0.22)' : 'rgba(143, 107, 255, 0.14)';
+          ctx.fillStyle = sealed ? 'rgba(60, 232, 181, 0.28)' : 'rgba(60, 232, 181, 0.10)';
           ctx.fill();
-          strokeInk(ctx, sealed ? VIRIDIAN : VIOLET, 1.8, 8);
+          strokeInk(ctx, VIRIDIAN, sealed ? 2.1 : 1.6, sealed ? 10 : 5);
 
           // Inner Nordic rune ring
           ctx.beginPath();
           ctx.ellipse(ap.x, ap.y, tw * 0.28, th * 0.28, 0, 0, Math.PI * 2);
-          strokeInk(ctx, sealed ? VIRIDIAN : VIOLET, 1.2, 0);
+          strokeInk(ctx, VIRIDIAN, 1.3, 0);
+        }
+
+        // Dashed ice-slide landing preview when Keeper stands beside a quartz block
+        if (advanceTimer <= 0 && clearHold <= 0) {
+          for (const [, [du, dv]] of Object.entries(DIR_DELTA)) {
+            const bi = blockAt(ku + du, kv + dv);
+            if (bi < 0) continue;
+            let su = blocks[bi].u;
+            let sv = blocks[bi].v;
+            while (true) {
+              const tu = su + du;
+              const tv = sv + dv;
+              if (!inBounds(tu, tv) || isPillar(s, tu, tv) || blockAt(tu, tv, bi) >= 0) break;
+              su = tu;
+              sv = tv;
+            }
+            if (su !== blocks[bi].u || sv !== blocks[bi].v) {
+              const p0 = proj(blocks[bi].u, blocks[bi].v);
+              const p1 = proj(su, sv);
+              ctx.save();
+              ctx.setLineDash([4, 4]);
+              ctx.beginPath();
+              ctx.moveTo(p0.x, p0.y);
+              ctx.lineTo(p1.x, p1.y);
+              strokeInk(ctx, 'rgba(60, 232, 181, 0.52)', 1.5, 0);
+              ctx.setLineDash([]);
+              ctx.beginPath();
+              ctx.arc(p1.x, p1.y, 4.5, 0, Math.PI * 2);
+              strokeInk(ctx, VIRIDIAN, 1.4, 4);
+              ctx.restore();
+            }
+          }
         }
 
         // Sort 3D Entities (Hexagonal Basalt Pillars, Quartz Obelisks, Keeper) Back-to-Front!
@@ -448,10 +480,10 @@ export const obsidianRinkWorld = {
 
         let captionText =
           roomIdx === 0
-            ? 'Step with C#, D# (↖, ↗) and C, D (↙, ↘) to push the quartz block onto the green seal.'
+            ? 'Use the arrowed black and white keys to shove the block onto the green seal.'
             : roomIdx === 1
-            ? 'Blocks slide until they hit a pillar, edge, or another block. Set a backstop to land on the center seal.'
-            : 'Slide both quartz blocks onto the green seals. Use another block or pillar to stop them.';
+            ? 'Blocks slide until they hit a pillar, edge, or another block. Set a backstop for the center seal.'
+            : 'Slide both blocks onto the green seals using pillars or the other block to stop them.';
         let captionAccent = VIRIDIAN;
         if (advanceTimer > 0) {
           captionText = 'Sanctum sealed. Moving across the ice.';
@@ -463,6 +495,17 @@ export const obsidianRinkWorld = {
           color: INK.chalkSoft,
           accent: captionAccent,
         });
+      },
+
+      getPianoSpec() {
+        const arrows = {};
+        for (const base of [48, 60]) {
+          arrows[base + 1] = '↖';
+          arrows[base + 3] = '↗';
+          arrows[base + 0] = '↙';
+          arrows[base + 2] = '↘';
+        }
+        return { range: [48, 72], arrows, leftNote: 'BLACK: UP  WHITE: DN' };
       },
 
       destroy() {},

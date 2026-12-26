@@ -352,7 +352,7 @@ export const bullfrogCrossingWorld = {
 
         if (clearHold > 0) {
           clearHold += dt;
-          if (clearHold >= 1.38) return { cleared: true };
+          if (clearHold >= 0.85) return { cleared: true };
           return null;
         }
 
@@ -612,6 +612,15 @@ export const bullfrogCrossingWorld = {
               : null,
           yOffset: 18,
         });
+      },
+
+      getPianoSpec(frame) {
+        const sorted = frame?.sortedNotes || [];
+        return {
+          range: [48, 72],
+          spanPair: sorted.length >= 2 ? [sorted[0], sorted[sorted.length - 1]] : null,
+          leftNote: '2 KEYS = HOP DISTANCE',
+        };
       },
 
       destroy() {},

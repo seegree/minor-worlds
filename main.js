@@ -3,7 +3,7 @@
 
 import { MidiControllerBus } from './engine/midiBus.js';
 import { FoleySynth } from './engine/foleySynth.js';
-import { INK, strokeInk, drawRelicDiamond } from './engine/lineArt.js';
+import { INK, strokeInk, drawRelicDiamond, drawPianoDock, buildDefaultPianoSpec } from './engine/lineArt.js';
 import { SHOWCASE_CHAPTERS, ALL_WORLDS } from './worlds/registry.js';
 
 const PROGRESS_STORAGE_KEY = 'keyware_anthology_progress_v2';
@@ -50,8 +50,10 @@ class KeywareAnthologyDirector {
 
   _loadProgress() {
     try {
+      const validIds = new Set(ALL_WORLDS.map((w) => w.id));
       const raw = JSON.parse(localStorage.getItem(PROGRESS_STORAGE_KEY) || '[]');
-      return new Set(Array.isArray(raw) ? raw : []);
+      if (!Array.isArray(raw)) return new Set();
+      return new Set(raw.filter((id) => validIds.has(id)));
     } catch {
       return new Set();
     }
@@ -81,6 +83,7 @@ class KeywareAnthologyDirector {
   _bindArchivePointer() {
     this._shelfHitRects = [];
     this._volumeTabRects = [];
+    this._dockHitRects = null;
     this.canvas.addEventListener('pointermove', (e) => {
       if (this.state !== 'SHELF') return;
       const rect = this.canvas.getBoundingClientRect();
@@ -96,10 +99,27 @@ class KeywareAnthologyDirector {
     });
 
     this.canvas.addEventListener('pointerdown', (e) => {
-      if (this.state !== 'SHELF') return;
       const rect = this.canvas.getBoundingClientRect();
       const px = e.clientX - rect.left;
       const py = e.clientY - rect.top;
+
+      if (this.state === 'WORLD' && this._dockHitRects) {
+        const hitRect = (r) => r && px >= r.x && px <= r.x + r.w && py >= r.y && py <= r.y + r.h;
+        if (hitRect(this._dockHitRects.latchRect)) {
+          this.midi.toggleLatch();
+          return;
+        }
+        if (hitRect(this._dockHitRects.clearRect)) {
+          this.midi.clearLatched();
+          return;
+        }
+        if (hitRect(this._dockHitRects.toggleRect)) {
+          this.midi.togglePianoGuide();
+          return;
+        }
+      }
+
+      if (this.state !== 'SHELF') return;
 
       const volHit = this._volumeTabRects.find(
         (r) => px >= r.x && px <= r.x + r.w && py >= r.y && py <= r.y + r.h
@@ -217,11 +237,13 @@ class KeywareAnthologyDirector {
 
   _startActiveWorld() {
     this.state = 'WORLD';
+    this.midi.clearLatched();
     this.midi.gateInput(220);
     this.activeWorld = this.activeWorldDef.create();
+    const dockH = this.midi.showPianoGuide ? 74 : 0;
     this.activeWorld.init({
       width: this.width,
-      height: this.height,
+      height: Math.max(260, this.height - dockH),
       midi: this.midi,
       foley: this.foley,
     });
@@ -232,10 +254,12 @@ class KeywareAnthologyDirector {
 
     if (this.state === 'WORLD') {
       if (evt.type === 'escapeRetry') {
+        this.midi.clearLatched();
         this.activeWorld?.resetRoom();
         return;
       }
       if (evt.type === 'escapeMenu') {
+        this.midi.clearLatched();
         this.foley.playResetSoft();
         this._enterShelf();
         return;
@@ -348,7 +372,37 @@ class KeywareAnthologyDirector {
     ctx.clearRect(0, 0, w, h);
 
     if (this.state === 'WORLD' && this.activeWorld) {
-      this.activeWorld.render(ctx, w, h, frame);
+      if (frame.showPianoGuide) {
+        const dockH = 74;
+        const worldH = Math.max(260, h - dockH);
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(0, 0, w, worldH);
+        ctx.clip();
+        this.activeWorld.render(ctx, w, worldH, frame);
+        ctx.restore();
+
+        const spec =
+          this.activeWorld.getPianoSpec?.(frame) ||
+          buildDefaultPianoSpec(this.activeWorldDef, frame);
+        this._dockHitRects = drawPianoDock(ctx, w, h, dockH, frame, spec);
+      } else {
+        this.activeWorld.render(ctx, w, h, frame);
+        const toggleRect = { x: w - 122, y: h - 30, w: 108, h: 20 };
+        ctx.save();
+        ctx.beginPath();
+        ctx.roundRect(toggleRect.x, toggleRect.y, toggleRect.w, toggleRect.h, 4);
+        ctx.fillStyle = 'rgba(8, 12, 20, 0.82)';
+        ctx.fill();
+        strokeInk(ctx, 'rgba(92, 102, 125, 0.5)', 1.0, 0);
+        ctx.font = '600 9.5px "IBM Plex Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = INK.chalkSoft;
+        ctx.fillText('[K] Show keys', toggleRect.x + toggleRect.w * 0.5, toggleRect.y + 10.5);
+        ctx.restore();
+        this._dockHitRects = { latchRect: null, clearRect: null, toggleRect };
+      }
 
       if (frame.escapeHoldProgress > 0.04) {
         ctx.beginPath();
@@ -363,6 +417,7 @@ class KeywareAnthologyDirector {
       }
       return;
     }
+    this._dockHitRects = null;
 
     if (this.state === 'TITLE_CARD' && this.activeWorldDef) {
       this._renderTitleCard(ctx, w, h);
@@ -471,23 +526,26 @@ class KeywareAnthologyDirector {
     // Subtle animated relic emblem beside header
     drawRelicDiamond(ctx, x0 + 132, 37, 8, Math.sin(this.time * 3) * 1.2);
 
+    const clearedCount = ALL_WORLDS.filter((wd) => this.clearedIds.has(wd.id)).length;
     ctx.font = '500 11px "IBM Plex Mono", monospace';
     ctx.fillStyle = INK.slate;
     ctx.fillText(
-      `${ALL_WORLDS.length} WORLDS  |  CLEARED ${this.clearedIds.size}/${ALL_WORLDS.length}`,
+      `${ALL_WORLDS.length} WORLDS  |  CLEARED ${clearedCount}/${ALL_WORLDS.length}`,
       x0 + 156,
       42
     );
 
     // Clickable Volume I / Volume II Selector Pills
     this._volumeTabRects = [];
-    const tabW = 148;
+    const vol1Count = ALL_WORLDS.filter((wd) => wd.chapter <= 7).length;
+    const vol2Count = ALL_WORLDS.filter((wd) => wd.chapter >= 8).length;
+    const tabW = 160;
     const tabH = 26;
     const tabY = 23;
     const tabsX = Math.max(x0 + 365, (x0 + x1) * 0.5 - tabW - 6);
     [
-      { volume: 1, label: 'VOL I: CH. 02-07' },
-      { volume: 2, label: 'VOL II: CH. 08-12' },
+      { volume: 1, label: `VOL I: CH. 02-07 (${vol1Count})` },
+      { volume: 2, label: `VOL II: CH. 08-12 (${vol2Count})` },
     ].forEach((tab, i) => {
       const tx = tabsX + i * (tabW + 10);
       const active = this.archiveVolume === tab.volume;
@@ -538,10 +596,13 @@ class KeywareAnthologyDirector {
       ctx.fillText(ch.mechanicSummary, x0 + labelW + 14, y);
 
       // Connecting horizontal vector spine behind nodes
+      const count = ch.worlds.length;
       const ny = y + 10;
+      const rowW = count * nodeW + (count - 1) * gap;
+      const rowStartX = x0 + (maxW - rowW) * 0.5;
       ctx.beginPath();
-      ctx.moveTo(x0, ny + nh * 0.5);
-      ctx.lineTo(x1, ny + nh * 0.5);
+      ctx.moveTo(rowStartX, ny + nh * 0.5);
+      ctx.lineTo(rowStartX + rowW, ny + nh * 0.5);
       strokeInk(ctx, INK.faint, 1.2, 0);
 
       ch.worlds.forEach((world, wIdx) => {
@@ -550,7 +611,7 @@ class KeywareAnthologyDirector {
         const cleared = this.clearedIds.has(world.id);
         const isTwist = world.slotInChapter === 4;
         const isOnboard = world.slotInChapter === 1;
-        const nx = x0 + wIdx * (nodeW + gap);
+        const nx = rowStartX + wIdx * (nodeW + gap);
 
         this._shelfHitRects.push({ idx: flatIdx, x: nx, y: ny, w: nodeW, h: nh });
 
@@ -613,7 +674,7 @@ class KeywareAnthologyDirector {
     ctx.font = '500 11.5px "IBM Plex Mono", monospace';
     ctx.fillStyle = INK.slate;
     ctx.fillText(
-      'Lowest keys: Prev   |   Hold any 3 keys or Enter: Play   |   Highest keys: Next   |   Tab: Switch Volume',
+      'Lowest keys: Prev   |   Hold 3 keys or Enter: Play   |   Highest keys: Next   |   Tab: Volume   |   K: Keys   |   L: Latch',
       w * 0.5,
       h - 24
     );

@@ -24,7 +24,7 @@ const DIR_DELTA = {
 
 const SANCTUARIES = [
   {
-    caption: 'Black keys (C#, D#) hop ↖ or ↗; white keys (C, D) hop ↙ or ↘. Light every pillar.',
+    caption: 'Use the arrowed black keys to hop up and white keys to hop down. Light every pillar.',
     start: [1, 1],
     tiles: [
       { u: 0, v: 0, coats: 1 },
@@ -196,7 +196,7 @@ export const pyramidTilesWorld = {
         }
         if (clearHold > 0) {
           clearHold += dt;
-          if (clearHold >= 1.4) return { cleared: true };
+          if (clearHold >= 0.85) return { cleared: true };
         }
         return null;
       },
@@ -319,6 +319,17 @@ export const pyramidTilesWorld = {
           color: INK.chalkSoft,
           accent: captionAccent,
         });
+      },
+
+      getPianoSpec() {
+        const arrows = {};
+        for (const base of [48, 60]) {
+          arrows[base + 1] = '↖';
+          arrows[base + 3] = '↗';
+          arrows[base + 0] = '↙';
+          arrows[base + 2] = '↘';
+        }
+        return { range: [48, 72], arrows, leftNote: 'BLACK: UP  WHITE: DN' };
       },
 
       destroy() {},

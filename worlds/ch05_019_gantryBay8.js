@@ -476,7 +476,7 @@ export const gantryBay8World = {
 
         if (clearHold > 0) {
           clearHold += step;
-          if (clearHold >= 1.38) {
+          if (clearHold >= 0.85) {
             return { cleared: true };
           }
         }
@@ -701,7 +701,7 @@ export const gantryBay8World = {
 
         // Bottom Bay Telemetry Footer
         let actionHint =
-          'White keys C to C select Bays 01 to 08. Tap a bay to lift a crate, then stack them heaviest-first in Hold 08.';
+          'Numbered white keys pick Bays 1 to 8. Tap a bay to lift a crate, then stack heaviest-first in Hold 8.';
         let captionAccent = CORAL;
         if (advanceTimer > 0) {
           actionHint = 'Cargo loaded. Clearing the berth for the next shift.';
@@ -718,6 +718,15 @@ export const gantryBay8World = {
           color: INK.chalkSoft,
           accent: captionAccent,
         });
+      },
+
+      getPianoSpec(frame) {
+        const anchor = frame?.octaveAnchorC ?? 60;
+        const keyLabels = {};
+        [0, 2, 4, 5, 7, 9, 11, 12].forEach((off, i) => {
+          keyLabels[anchor + off] = String(i + 1);
+        });
+        return { range: [48, 72], keyLabels, leftNote: 'BAYS 1 TO 8' };
       },
 
       destroy() {},

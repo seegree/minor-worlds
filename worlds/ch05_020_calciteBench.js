@@ -611,12 +611,12 @@ export const calciteBenchWorld = {
         // Bottom Optical Bench Caption
         let captionText =
           benchIdx === 0
-            ? 'White keys C to C select Mounts 01 to 08. Tap a mount to angle its mirror toward the collector.'
+            ? 'Tap a numbered key to cycle its mirror angle and shine the beam into the collector.'
             : benchIdx === 1
             ? rayGraph.isBirefringent
-              ? 'Calcite splitters active: half the beam reflects and half continues forward.'
-              : 'Both collectors must charge together. A solid mirror stops the beam downstream.'
-            : 'Angle Mount 08 south away from the red fuse, then split the beam to feed all three collectors.';
+              ? 'Splitters lowered: half the beam reflects up and half continues right.'
+              : 'HOLD TWO KEYS TOGETHER (or use Latch [L]) to drop glass splitters into both mounts.'
+            : 'Tap Mount 8 twice to angle south away from the red fuse, then hold Mounts 2 and 5 together.';
         let captionAccent = rayGraph.isBirefringent ? SPAR_CYAN : RUBY;
         if (fuseTripFlash > 0) {
           captionText = 'Laser hit the red fuse. Breaker tripped.';
@@ -634,6 +634,34 @@ export const calciteBenchWorld = {
           accent: captionAccent,
           yOffset: 16,
         });
+      },
+
+      getPianoSpec(frame) {
+        const anchor = frame?.octaveAnchorC ?? 60;
+        const whiteOffs = [0, 2, 4, 5, 7, 9, 11, 12];
+        const keyLabels = {};
+        const highlights = [];
+        whiteOffs.forEach((off, i) => {
+          keyLabels[anchor + off] = String(i + 1);
+        });
+        const bench = BENCHES[benchIdx];
+        for (const s of bench.sensors) {
+          const isSplit = benchIdx >= 1 && s.wall === 'N';
+          highlights.push({
+            note: anchor + whiteOffs[s.col],
+            color: isSplit ? SPAR_CYAN : MINT,
+            dot: false,
+          });
+        }
+        const maxCharge = sensorStates.reduce((acc, s) => Math.max(acc, s.charge), 0);
+        return {
+          range: [48, 72],
+          keyLabels,
+          highlights,
+          holdProgress: maxCharge > 0.02 && maxCharge < 1 ? maxCharge : 0,
+          holdColor: rayGraph.isBirefringent ? SPAR_CYAN : MINT,
+          leftNote: benchIdx >= 1 ? 'HOLD 2+ KEYS: SPLIT' : 'TAP: ANGLE MIRROR',
+        };
       },
 
       destroy() {},

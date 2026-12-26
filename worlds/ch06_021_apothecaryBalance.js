@@ -90,7 +90,7 @@ export const apothecaryBalanceWorld = {
 
         if (clearHold > 0) {
           clearHold += dt;
-          if (clearHold >= 1.4) return { cleared: true };
+          if (clearHold >= 0.85) return { cleared: true };
           return null;
         }
 
@@ -233,6 +233,14 @@ export const apothecaryBalanceWorld = {
           accent: balanced ? 'rgba(36, 230, 248, 0.45)' : null,
           yOffset: 16,
         });
+      },
+
+      getPianoSpec() {
+        return {
+          range: [48, 72],
+          showCount: true,
+          leftNote: '1 KEY = 1g (OR LATCH)',
+        };
       },
 
       destroy() {},

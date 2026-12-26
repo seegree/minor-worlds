@@ -285,7 +285,7 @@ export const counterweightKeepWorld = {
             bellRings[i].age += step;
             if (bellRings[i].age >= bellRings[i].dur) bellRings.splice(i, 1);
           }
-          if (clearHold >= 1.38) return { cleared: true };
+          if (clearHold >= 0.85) return { cleared: true };
           return null;
         }
 
@@ -768,6 +768,18 @@ export const counterweightKeepWorld = {
           accent: captionAccent,
           yOffset: 22,
         });
+      },
+
+      getPianoSpec() {
+        return {
+          range: [48, 72],
+          splitNote: 60,
+          zones: [
+            { fromNote: 48, toNote: 59, label: 'HOLD: LIFT', color: INK.cyan },
+            { fromNote: 60, toNote: 65, label: '← WALK', color: INK.amber },
+            { fromNote: 66, toNote: 72, label: 'WALK →', color: INK.amber },
+          ],
+        };
       },
 
       destroy() {},

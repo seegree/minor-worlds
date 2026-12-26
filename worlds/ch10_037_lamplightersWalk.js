@@ -46,21 +46,21 @@ const TERRACES = [
     elevations: [0, 1, 2, 3, 4],
     steps: ['UP', 'UP', 'UP', 'UP'],
     forgiving: true,
-    caption: 'Play any key to light lamp 1, then step up by half or whole steps (+1 or +2).',
+    caption: 'Tap any key to light lamp 1, then press the next lit neighbor key to climb.',
   },
   {
     name: 'Bridge Crest',
     elevations: [0, 1, 2, 3, 2, 1, 0],
     steps: ['UP', 'UP', 'UP', 'DOWN', 'DOWN', 'DOWN'],
     forgiving: false,
-    caption: 'Climb 3 neighbor steps up the bridge crest, then step 3 down in one smooth run.',
+    caption: 'Climb 3 neighbor steps up the crest, then step 3 back down in one run.',
   },
   {
-    name: 'Grand Harbor Arch',
-    elevations: [0, 1, 2, 3, 4, 3, 2, 1, 0],
-    steps: ['UP', 'UP', 'UP', 'UP', 'DOWN', 'DOWN', 'DOWN', 'DOWN'],
+    name: 'Harbor Bridge Dip',
+    elevations: [0, 1, 2, 1, 2, 3, 2, 1, 0],
+    steps: ['UP', 'UP', 'DOWN', 'UP', 'UP', 'DOWN', 'DOWN', 'DOWN'],
     forgiving: false,
-    caption: 'Sweep 4 smooth steps up the harbor arch and 4 down without skipping keys.',
+    caption: 'Follow the dipping bridge silhouette: step right to climb, left to descend.',
   },
 ];
 
@@ -744,8 +744,8 @@ export const lamplightersWalkWorld = {
             : lampIdx < t.elevations.length - 1
             ? `Lamp ${lampIdx + 1} lit. ${
                 t.steps[lampIdx] === 'UP'
-                  ? 'Step up (+1 or +2) to climb to the next lamp.'
-                  : 'Step down (-1 or -2) to descend to the next lamp.'
+                  ? 'Press a glowing neighbor key just to the right to climb.'
+                  : 'Press a glowing neighbor key just to the left to descend.'
               }`
             : stageIdx + 1 < TERRACES.length
             ? 'Terrace illuminated. Moving to the next promenade.'
@@ -757,6 +757,32 @@ export const lamplightersWalkWorld = {
         });
 
         ctx.restore();
+      },
+
+      getPianoSpec() {
+        const t = TERRACES[stageIdx];
+        const highlights = [];
+        const arrows = {};
+        if (prevNote !== null && lampIdx >= 0 && lampIdx < t.steps.length) {
+          highlights.push({ note: prevNote, color: PAL.gold, dot: true });
+          const wantUp = t.steps[lampIdx] === 'UP';
+          for (const d of [1, 2]) {
+            const n = wantUp ? prevNote + d : prevNote - d;
+            if (n >= 48 && n <= 72) {
+              highlights.push({ note: n, color: PAL.teal, dot: false });
+              arrows[n] = wantUp ? '↗' : '↙';
+            }
+          }
+        }
+        return {
+          range: [48, 72],
+          highlights,
+          arrows,
+          leftNote:
+            prevNote !== null && lampIdx < t.steps.length
+              ? `STEP ${t.steps[lampIdx] === 'UP' ? 'RIGHT ↗' : 'LEFT ↙'}`
+              : 'TAP ANY KEY',
+        };
       },
 
       destroy() {},

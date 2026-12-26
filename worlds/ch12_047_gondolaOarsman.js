@@ -311,7 +311,7 @@ export const gondolaOarsmanWorld = {
           oarAngleSpring.update(step);
           oarDipSpring.update(step);
           leanSpring.update(step);
-          if (clearHold >= 1.38) return { cleared: true };
+          if (clearHold >= 0.85) return { cleared: true };
           return null;
         }
 
@@ -916,6 +916,14 @@ export const gondolaOarsmanWorld = {
           accent: captionAccent,
           yOffset: 22,
         });
+      },
+
+      getPianoSpec() {
+        return {
+          range: [48, 72],
+          splitNote: 60,
+          rightNote: 'L: LANE · R: ROW ALT',
+        };
       },
 
       destroy() {},

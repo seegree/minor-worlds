@@ -51,15 +51,15 @@ const BALL_STYLES = {
   9: { color: '#F5C451', stripe: true },
 };
 
-const LANE_LABELS = ['C', 'D', 'E', 'F', 'G', 'A', 'B', "C'"];
-const ROMAN_SIGHTS = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'];
+const LANE_LABELS = ['1', '2', '3', '4', '5', '6', '7', '8'];
+const ROMAN_SIGHTS = ['1', '2', '3', '4', '5', '6', '7', '8'];
 
 const BANK_SEAMS = [
-  { pc: 1, seam: 0.5, label: 'C#', laneL: 0, laneR: 1 },
-  { pc: 3, seam: 1.5, label: 'D#', laneL: 1, laneR: 2 },
-  { pc: 6, seam: 3.5, label: 'F#', laneL: 3, laneR: 4 },
-  { pc: 8, seam: 4.5, label: 'G#', laneL: 4, laneR: 5 },
-  { pc: 10, seam: 5.5, label: 'A#', laneL: 5, laneR: 6 },
+  { pc: 1, seam: 0.5, label: '◆1', laneL: 0, laneR: 1 },
+  { pc: 3, seam: 1.5, label: '◆2', laneL: 1, laneR: 2 },
+  { pc: 6, seam: 3.5, label: '◆3', laneL: 3, laneR: 4 },
+  { pc: 8, seam: 4.5, label: '◆4', laneL: 4, laneR: 5 },
+  { pc: 10, seam: 5.5, label: '◆5', laneL: 5, laneR: 6 },
 ];
 
 const WHITE_PC_TO_SLOT = {
@@ -74,46 +74,46 @@ const WHITE_PC_TO_SLOT = {
 
 const RACKS = [
   {
-    name: '5-Ball Scale Run',
+    name: 'Parlor Run',
     balls: [
-      { num: 1, lane: 0, v: 1.62 },
-      { num: 2, lane: 1, v: 1.42 },
-      { num: 3, lane: 2, v: 1.24 },
-      { num: 4, lane: 3, v: 1.42 },
-      { num: 5, lane: 4, v: 1.62 },
+      { num: 1, lane: 2, v: 1.48 },
+      { num: 2, lane: 5, v: 1.28 },
+      { num: 3, lane: 1, v: 1.66 },
+      { num: 4, lane: 6, v: 1.42 },
+      { num: 5, lane: 4, v: 1.20 },
     ],
     blockers: [],
-    caption: 'Pocket balls 1 to 5 in order. White keys C to G aim straight up each rail diamond.',
+    caption: 'Pocket balls 1 to 5 in order using the numbered white keys.',
   },
   {
-    name: '6-Ball Parlor Scan',
+    name: 'Brass Bumper Bank',
     balls: [
-      { num: 1, lane: 5, v: 1.32 },
-      { num: 2, lane: 1, v: 1.66 },
-      { num: 3, lane: 7, v: 1.22 },
-      { num: 4, lane: 2, v: 1.48 },
-      { num: 5, lane: 0, v: 1.72 },
-      { num: 6, lane: 4, v: 1.28 },
+      { num: 1, lane: 0, v: 1.56 },
+      { num: 2, lane: 7, v: 1.38 },
+      { num: 3, lane: 2, v: 1.52, bankPc: 3 },
+      { num: 4, lane: 3, v: 1.46 },
+      { num: 5, lane: 4, v: 1.26 },
+      { num: 6, lane: 6, v: 1.62 },
     ],
-    blockers: [],
-    caption: "Run 1 to 6 in numerical order across the felt using white keys C to C'.",
+    blockers: [{ lane: 2, v: 2.26 }],
+    caption: 'A bumper blocks lane 3. Press the glowing raised black key to bank around it.',
   },
   {
-    name: '7-Ball Cushion Bank Run',
+    name: 'Grand Bank Finale',
     balls: [
-      { num: 1, lane: 0, v: 1.55 },
-      { num: 2, lane: 7, v: 1.45 },
-      { num: 3, lane: 1, v: 1.54, bankHint: 'C#' },
-      { num: 4, lane: 3, v: 1.55 },
-      { num: 5, lane: 2, v: 1.32 },
-      { num: 6, lane: 4, v: 1.54, bankHint: 'F#' },
-      { num: 7, lane: 5, v: 1.34 },
+      { num: 1, lane: 1, v: 1.62 },
+      { num: 2, lane: 7, v: 1.32 },
+      { num: 3, lane: 2, v: 1.50, bankPc: 3 },
+      { num: 4, lane: 4, v: 1.58 },
+      { num: 5, lane: 0, v: 1.26 },
+      { num: 6, lane: 5, v: 1.52, bankPc: 8 },
+      { num: 7, lane: 3, v: 1.36 },
     ],
     blockers: [
-      { lane: 1, v: 2.26 },
-      { lane: 4, v: 2.26 },
+      { lane: 2, v: 2.26 },
+      { lane: 5, v: 2.26 },
     ],
-    caption: 'Run 1 to 7 in order. Bank off C# or F# on the top rail to curve past brass bumpers.',
+    caption: 'Clear #1 and #4 to open the bank lanes for #3 and #6, then finish #7.',
   },
 ];
 
@@ -220,7 +220,8 @@ export const emeraldNineBallWorld = {
         baseV: b.v,
         u: b.lane + 0.5,
         v: b.v,
-        bankHint: b.bankHint || null,
+        bankHint: b.bankPc !== undefined ? BANK_SEAMS.find((s) => s.pc === b.bankPc)?.label || null : b.bankHint || null,
+        bankPc: b.bankPc !== undefined ? b.bankPc : null,
         pocketed: false,
         pocketing: false,
         alpha: 1,
@@ -311,11 +312,11 @@ export const emeraldNineBallWorld = {
           kind: 'straight',
           outcome: 'foul_blocker',
           t: 0,
-          dur: 0.24,
+          dur: 0.16,
           cuePath: pts,
           impactT: 0.72,
           hitFired: false,
-          foulMsg: 'Blocked by brass bumper! Bank off C# or F#.',
+          foulMsg: 'Blocked by brass bumper. Use a raised black key to bank around it.',
           foulAt: { u: laneU, v: blocker.v },
         };
         return;
@@ -381,7 +382,7 @@ export const emeraldNineBallWorld = {
         targetBall: ball,
         pocket,
         t: 0,
-        dur: 0.34,
+        dur: 0.22,
         cuePath: pts,
         impactT: 0.42,
         hitFired: false,
@@ -527,7 +528,7 @@ export const emeraldNineBallWorld = {
         targetBall,
         pocket,
         t: 0,
-        dur: 0.40,
+        dur: 0.26,
         cuePath: pts,
         impactT: 0.52,
         hitFired: false,
@@ -619,7 +620,7 @@ export const emeraldNineBallWorld = {
 
         if (clearHold > 0) {
           clearHold += step;
-          if (clearHold >= 1.38) return { cleared: true };
+          if (clearHold >= 0.85) return { cleared: true };
           return null;
         }
 
@@ -884,7 +885,7 @@ export const emeraldNineBallWorld = {
           ctx.fillStyle = isLit ? PAL.brassHi : 'rgba(244, 239, 228, 0.72)';
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
-          ctx.fillText(`${ROMAN_SIGHTS[c]} · ${LANE_LABELS[c]}`, botSight.x, botSight.y + 15 * botSight.scale);
+          ctx.fillText(`${LANE_LABELS[c]}`, botSight.x, botSight.y + 15 * botSight.scale);
           ctx.restore();
         }
 
@@ -1237,6 +1238,32 @@ export const emeraldNineBallWorld = {
           color: INK.chalkSoft,
           accent: 'rgba(216, 155, 72, 0.36)',
         });
+      },
+
+      getPianoSpec(frame) {
+        const anchor = frame?.octaveAnchorC ?? 60;
+        const whiteOffs = [0, 2, 4, 5, 7, 9, 11, 12];
+        const keyLabels = {};
+        const highlights = [];
+        whiteOffs.forEach((off, i) => {
+          keyLabels[anchor + off] = String(i + 1);
+        });
+        const targetBall = balls.find((b) => !b.pocketed && b.num === nextBallNum);
+        if (targetBall) {
+          if (targetBall.bankPc !== null && targetBall.bankPc !== undefined) {
+            const bankNote = anchor + targetBall.bankPc;
+            highlights.push({ note: bankNote, color: PAL.brassHi, dot: true });
+            keyLabels[bankNote] = '◆';
+          } else {
+            highlights.push({ note: anchor + whiteOffs[targetBall.lane], color: PAL.baizeBright, dot: false });
+          }
+        }
+        return {
+          range: [48, 72],
+          keyLabels,
+          highlights,
+          leftNote: targetBall ? `NEXT: #${targetBall.num}` : 'CLEARED',
+        };
       },
 
       destroy() {},

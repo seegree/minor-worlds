@@ -42,37 +42,37 @@ const PAL = {
 
 const CHORD_META = {
   major: {
-    label: 'Major Triad',
+    label: 'Sun Shape',
     intervals: [0, 4, 7],
-    spacingText: '0 - 4 - 7',
-    pipGuide: 'O · · · O · · O',
+    spacingText: '3 dots · wide left gap',
+    pipGuide: '● · · · ● · · ●',
     color: PAL.amber,
     rgb: PAL.amberRgb,
     motif: 'sun',
   },
   minor: {
-    label: 'Minor Triad',
+    label: 'Moon Shape',
     intervals: [0, 3, 7],
-    spacingText: '0 - 3 - 7',
-    pipGuide: 'O · · O · · · O',
+    spacingText: '3 dots · close left gap',
+    pipGuide: '● · · ● · · · ●',
     color: PAL.cobalt,
     rgb: PAL.cobaltRgb,
     motif: 'moon',
   },
   fifth: {
-    label: 'Open Fifth',
+    label: 'Arch Span',
     intervals: [0, 7],
-    spacingText: '0 - 7',
-    pipGuide: 'O · · · · · · O',
+    spacingText: '2 dots · 7 steps apart',
+    pipGuide: '● · · · · · · ●',
     color: PAL.emerald,
     rgb: PAL.emeraldRgb,
     motif: 'arch',
   },
   octave: {
-    label: 'Octave Span',
+    label: 'Star Span',
     intervals: [0, 12],
-    spacingText: '0 - 12',
-    pipGuide: 'O · · · · · · · · · · · O',
+    spacingText: '2 dots · matching key higher',
+    pipGuide: '● · · · · · · · · · · · ●',
     color: PAL.silver,
     rgb: PAL.silverRgb,
     motif: 'star',
@@ -83,21 +83,21 @@ const WINDOWS = [
   {
     name: 'Dusk Rose',
     rings: ['major', 'minor'],
-    caption: 'Hold any Major triad (0-4-7) for a beat to bloom the inner sun ring.',
+    caption: 'Hold the matching glowing dot shape on the piano strip (or press Latch [L]).',
   },
   {
     name: 'Clerestory Triad',
     rings: ['fifth', 'major', 'minor'],
-    caption: 'Start with an Open Fifth (0-7) on any root key, then Major and Minor.',
+    caption: 'Start with the green Arch Span dots, then amber Sun and cobalt Moon.',
   },
   {
     name: 'Grand Cathedral Rose',
     rings: ['major', 'minor', 'fifth', 'octave'],
-    caption: 'Bloom all four concentric glass tiers from Major out to Octave.',
+    caption: 'Bloom all four glass rings by matching each dot pattern on any starting key.',
   },
 ];
 
-const HOLD_DURATION = 0.42;
+const HOLD_DURATION = 0.30;
 const BLACK_SEMITONES = new Set([1, 3, 6, 8, 10]);
 
 function matchesChordTarget(frame, targetQuality) {
@@ -307,7 +307,7 @@ function drawLecternGuide(ctx, cx, topY, width, height, targetQuality, heldCheck
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillStyle = meta.color;
-  ctx.fillText(`${meta.label} (${meta.spacingText})  ·  ${meta.pipGuide}`, cx, labelY);
+  ctx.fillText(`${meta.label}  ·  ${meta.pipGuide}`, cx, labelY);
 
   // 13-semitone mini keybed pip strip (0..12)
   const pipCount = 13;
@@ -370,7 +370,7 @@ function drawLecternGuide(ctx, cx, topY, width, height, targetQuality, heldCheck
     ctx.font = '500 10px "IBM Plex Mono", monospace';
     ctx.fillStyle = 'rgba(242, 244, 248, 0.62)';
     ctx.textAlign = 'center';
-    ctx.fillText(`Holding ${heldLabel} · adjust spacing to ${meta.spacingText}`, cx, topY + height - 10);
+    ctx.fillText(`Holding ${heldLabel} · match the lit dots below`, cx, topY + height - 10);
   }
   ctx.restore();
 }
@@ -471,7 +471,7 @@ export const stainedGlassRoseWorld = {
 
         if (clearHold > 0) {
           clearHold += step;
-          if (clearHold >= 1.38) return { cleared: true };
+          if (clearHold >= 0.85) return { cleared: true };
           return null;
         }
 
@@ -676,7 +676,7 @@ export const stainedGlassRoseWorld = {
           captionText = `${win.name} illuminated. Preparing the next rose frame.`;
         } else if (activeRingIdx < ringCount) {
           const m = CHORD_META[win.rings[activeRingIdx]];
-          captionText = `Ring ${activeRingIdx + 1} of ${ringCount}: hold any ${m.label} (${m.spacingText}) to fill the glass.`;
+          captionText = `Ring ${activeRingIdx + 1} of ${ringCount}: hold the ${m.label} dots (${m.spacingText}) on any starting key.`;
         }
 
         drawStageCaption(ctx, w, h, captionText, {
@@ -685,6 +685,24 @@ export const stainedGlassRoseWorld = {
         });
 
         ctx.restore();
+      },
+
+      getPianoSpec(frame) {
+        const win = WINDOWS[stageIdx];
+        const q = win.rings[Math.min(activeRingIdx, win.rings.length - 1)];
+        const meta = CHORD_META[q] || CHORD_META.major;
+        const anchor = frame?.sortedNotes?.length ? clamp(frame.sortedNotes[0], 48, 60) : 60;
+        const highlights = meta.intervals
+          .map((iv) => anchor + iv)
+          .filter((n) => n >= 48 && n <= 72)
+          .map((n) => ({ note: n, color: meta.color, dot: true }));
+        return {
+          range: [48, 72],
+          highlights,
+          holdProgress: chargeSpring.value > 0.02 ? clamp(chargeSpring.value, 0, 1) : 0,
+          holdColor: meta.color,
+          leftNote: `${meta.label.toUpperCase()}`,
+        };
       },
 
       destroy() {},

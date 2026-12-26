@@ -214,7 +214,7 @@ export const strataDiggerWorld = {
         }
         if (clearHold > 0) {
           clearHold += dt;
-          if (clearHold >= 1.4) return { cleared: true };
+          if (clearHold >= 0.85) return { cleared: true };
         }
         return null;
       },
@@ -444,6 +444,18 @@ export const strataDiggerWorld = {
           color: INK.chalkSoft,
           accent: captionAccent,
         });
+      },
+
+      getPianoSpec(frame) {
+        const last = frame?.lastNote;
+        const highlights = [];
+        const arrows = {};
+        if (last !== null && last !== undefined && last > 48) {
+          highlights.push({ note: last, color: INK.amber, dot: false });
+          highlights.push({ note: last - 1, color: INK.cyan, dot: false });
+          arrows[last - 1] = '↓';
+        }
+        return { range: [48, 72], highlights, arrows, leftNote: 'JUMP: NEW HOLE · ←: DIG' };
       },
 
       destroy() {},

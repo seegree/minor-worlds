@@ -449,6 +449,14 @@ export const canalLocksWorld = {
         loadStage(0, null);
       },
 
+      getPianoSpec() {
+        return {
+          range: [48, 72],
+          splitNote: 60,
+          rightNote: 'L: HOLD FLOOD · R: SAIL',
+        };
+      },
+
       destroy() {
         internalLeftHeld.clear();
       },
@@ -566,7 +574,7 @@ export const canalLocksWorld = {
 
         if (clearHold > 0) {
           clearHold += step;
-          if (clearHold >= 1.38) return { cleared: true };
+          if (clearHold >= 0.85) return { cleared: true };
           return null;
         }
 

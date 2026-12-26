@@ -37,45 +37,34 @@ const PAL = {
   matRim: '#2B3A52',
 };
 
-const SEQUENTIAL_WINDOW = 0.55;
+const SEQUENTIAL_WINDOW = 0.65;
 
 const STAGES = [
   {
     name: 'Paper Boat',
-    creases: [2, 4],
-    caption: 'Fold across center D: press matching keys on both sides together.',
+    creases: [{ dist: 2, rightShift: 0 }, { dist: 4, rightShift: 0 }],
+    caption: 'Press matching keys equally left and right of the glowing fold line.',
   },
   {
     name: 'Winged Crane',
-    creases: [1, 2, 5],
-    caption: 'Match each mirror crease across D; black keys mirror black keys.',
+    creases: [{ dist: 1, rightShift: 0 }, { dist: 2, rightShift: 0 }, { dist: 5, rightShift: 0 }],
+    caption: 'Match each glowing crease pair across the center fold. Black mirrors black.',
   },
   {
-    name: 'Moon Moth',
-    creases: [1, 3, 5, 7],
-    caption: 'Complete the four creases across D to wake the moon moth.',
+    name: 'Cracked Prism Moth',
+    creases: [
+      { dist: 2, rightShift: 0 },
+      { dist: 4, rightShift: 0 },
+      { dist: 2, rightShift: 1 },
+      { dist: 4, rightShift: 1 },
+    ],
+    caption: 'Amber prism shifts the right side +1 key outward. Match the lit dots.',
   },
 ];
 
-function pairKeyInfo(dist) {
-  switch (dist) {
-    case 1:
-      return { leftName: 'C#', rightName: 'D#', isBlack: true };
-    case 2:
-      return { leftName: 'C', rightName: 'E', isBlack: false };
-    case 3:
-      return { leftName: 'B', rightName: 'F', isBlack: false };
-    case 4:
-      return { leftName: 'A#', rightName: 'F#', isBlack: true };
-    case 5:
-      return { leftName: 'A', rightName: 'G', isBlack: false };
-    case 6:
-      return { leftName: 'G#', rightName: 'G#', isBlack: true };
-    case 7:
-      return { leftName: 'G', rightName: 'A', isBlack: false };
-    default:
-      return { leftName: `-${dist}`, rightName: `+${dist}`, isBlack: false };
-  }
+function pairKeyInfo(dist, rightShift = 0) {
+  const isBlack = [1, 4, 6].includes(dist);
+  return { leftDist: dist, rightDist: dist + rightShift, rightShift, isBlack };
 }
 
 export const paperCraneWorld = {
@@ -208,12 +197,19 @@ export const paperCraneWorld = {
       prevHeldSet = currentHeld;
 
       const stg = STAGES[stageIdx];
-      const targetDist = stg.creases[creaseIdx];
+      const creaseObj = stg.creases[creaseIdx];
+      const targetDist = typeof creaseObj === 'number' ? creaseObj : creaseObj.dist;
+      const rightShift = typeof creaseObj === 'number' ? 0 : creaseObj.rightShift || 0;
+      const needL = axisD - targetDist;
+      const needR = axisD + targetDist + rightShift;
 
-      // 1. Check simultaneous mirror pair from frame.mirrorPairs or held set
+      // 1. Check simultaneous pair (supports asymmetric prism shift on Stage 3!)
       const framePairs = Array.isArray(frame.mirrorPairs) ? frame.mirrorPairs : [];
-      let matchedSimultaneous = framePairs.some((p) => p.dist === targetDist);
-      if (!matchedSimultaneous && currentHeld.has(axisD - targetDist) && currentHeld.has(axisD + targetDist)) {
+      let matchedSimultaneous =
+        rightShift === 0
+          ? framePairs.some((p) => p.dist === targetDist)
+          : currentHeld.has(needL) && currentHeld.has(needR);
+      if (!matchedSimultaneous && currentHeld.has(needL) && currentHeld.has(needR)) {
         matchedSimultaneous = true;
       }
       if (matchedSimultaneous) {
@@ -221,9 +217,9 @@ export const paperCraneWorld = {
         return;
       }
 
-      // 2. Check sequential mirror tap within 0.55s window
+      // 2. Check sequential tap within window
       const leftAge = recentLeft.get(targetDist);
-      const rightAge = recentRight.get(targetDist);
+      const rightAge = recentRight.get(targetDist + rightShift);
       if (
         leftAge !== undefined &&
         rightAge !== undefined &&
@@ -237,12 +233,14 @@ export const paperCraneWorld = {
       // 3. Gentle off-target pair feedback (never resets progress)
       if (newPressHappened && framePairs.length > 0) {
         const wrong = framePairs[0];
-        if (wrong && wrong.dist !== targetDist) {
+        if (wrong && (rightShift !== 0 || wrong.dist !== targetDist)) {
           const sig = `${wrong.dist}@${creaseIdx}`;
           if (sig !== lastWrongPairSig) {
             lastWrongPairSig = sig;
-            const info = pairKeyInfo(targetDist);
-            hintText = `Try ±${targetDist} (${info.leftName} and ${info.rightName}${info.isBlack ? ', black keys' : ''}) across D.`;
+            hintText =
+              rightShift > 0
+                ? `Prism active: match -${targetDist} left with +${targetDist + rightShift} right.`
+                : `Match ${targetDist} keys left and ${targetDist} keys right of the fold line.`;
             hintTimer = 1.65;
             rustleSpring.kick(5.5);
           }
@@ -304,7 +302,7 @@ export const paperCraneWorld = {
 
         if (clearHold > 0) {
           clearHold += step;
-          if (clearHold >= 1.38) return { cleared: true };
+          if (clearHold >= 0.85) return { cleared: true };
           return null;
         }
 
@@ -322,7 +320,9 @@ export const paperCraneWorld = {
       render(ctx, w, h, frame) {
         const stg = STAGES[stageIdx];
         const axisD = frame?.mirrorAxisD ?? 62;
-        const targetDist = stg.creases[creaseIdx] ?? stg.creases[stg.creases.length - 1];
+        const creaseObj = stg.creases[creaseIdx] ?? stg.creases[stg.creases.length - 1];
+        const targetDist = typeof creaseObj === 'number' ? creaseObj : creaseObj.dist;
+        const rightShift = typeof creaseObj === 'number' ? 0 : creaseObj.rightShift || 0;
         const lanternX = w * 0.16;
         const lanternY = h * 0.17;
 
@@ -401,29 +401,62 @@ export const paperCraneWorld = {
         });
 
         // 7. Diegetic Header, Stage Diamonds, & Bottom Caption
-        const info = pairKeyInfo(targetDist);
+        const info = pairKeyInfo(targetDist, rightShift);
         const headerText = `Sheet ${stageIdx + 1}/${STAGES.length} · ${stg.name}`;
         drawStageHeader(ctx, 28, 32, headerText, PAL.washi);
-        drawStageDiamonds(ctx, w - 44, 32, STAGES.length, stageIdx, PAL.coral);
+        drawStageDiamonds(ctx, w - 44, 32, STAGES.length, stageIdx, rightShift > 0 ? PAL.brass : PAL.coral);
+
+        if (rightShift > 0 && phase === 'FOLD') {
+          ctx.save();
+          ctx.font = '600 10px "IBM Plex Mono", monospace';
+          ctx.fillStyle = PAL.brass;
+          ctx.textAlign = 'center';
+          ctx.fillText('PRISM SHIFT: RIGHT +1 KEY', w * 0.66, 62);
+          ctx.restore();
+        }
 
         let captionText = stg.caption;
         if (hintText) {
           captionText = hintText;
         } else if (phase === 'ADVANCE') {
-          captionText = `${stg.name} folded. Unfolding next washi sheet.`;
+          captionText = `${stg.name} folded. Unfolding next sheet.`;
         } else if (phase === 'CLEAR') {
           captionText = 'The moon moth lifts toward the lantern.';
-        } else if (stageIdx === 0 && creaseIdx === 0) {
-          captionText = `Fold across center D: press ±${targetDist} (${info.leftName} and ${info.rightName}) together.`;
+        } else if (rightShift > 0) {
+          captionText = `Crease ${creaseIdx + 1} of ${stg.creases.length}: prism shifts the right key +1 outward. Match the lit dots.`;
         } else {
-          captionText = `Crease ${creaseIdx + 1} of ${stg.creases.length}: match ±${targetDist} (${info.leftName} and ${info.rightName}${info.isBlack ? ', black keys' : ''}) across D.`;
+          captionText = `Crease ${creaseIdx + 1} of ${stg.creases.length}: press ${targetDist} keys left and ${targetDist} right of the fold line.`;
         }
 
         drawStageCaption(ctx, w, h, captionText, {
           color: PAL.washi,
-          accent: info.isBlack ? PAL.coral : PAL.slate,
+          accent: rightShift > 0 ? PAL.brass : info.isBlack ? PAL.coral : PAL.slate,
           yOffset: 16,
         });
+      },
+
+      getPianoSpec(frame) {
+        const axisD = frame?.mirrorAxisD ?? 62;
+        const stg = STAGES[stageIdx];
+        const creaseObj = stg.creases[creaseIdx] ?? stg.creases[stg.creases.length - 1];
+        const targetDist = typeof creaseObj === 'number' ? creaseObj : creaseObj.dist;
+        const rightShift = typeof creaseObj === 'number' ? 0 : creaseObj.rightShift || 0;
+        const needL = axisD - targetDist;
+        const needR = axisD + targetDist + rightShift;
+        const keyLabels = {};
+        const highlights = [
+          { note: needL, color: PAL.coral, dot: true },
+          { note: needR, color: rightShift > 0 ? PAL.brass : PAL.coral, dot: true },
+        ];
+        keyLabels[needL] = `L`;
+        keyLabels[needR] = rightShift > 0 ? `R+1` : `R`;
+        return {
+          range: [48, 72],
+          mirrorAxis: axisD,
+          highlights,
+          keyLabels,
+          leftNote: rightShift > 0 ? 'PRISM: RIGHT +1' : 'MIRROR ACROSS FOLD',
+        };
       },
 
       destroy() {},

@@ -82,7 +82,7 @@ export const bathysphereTrimWorld = {
 
         if (clearHold > 0) {
           clearHold += dt;
-          if (clearHold >= 1.4) return { cleared: true };
+          if (clearHold >= 0.85) return { cleared: true };
           return null;
         }
 
@@ -329,6 +329,21 @@ export const bathysphereTrimWorld = {
           accent: isLocked ? 'rgba(52, 232, 158, 0.45)' : null,
           yOffset: 16,
         });
+      },
+
+      getPianoSpec() {
+        const arrows = {};
+        for (let n = 48; n <= 72; n++) {
+          const pc = ((n % 12) + 12) % 12;
+          const blk = pc === 1 || pc === 3 || pc === 6 || pc === 8 || pc === 10;
+          arrows[n] = blk ? '↑' : '↓';
+        }
+        return {
+          range: [48, 72],
+          showCount: true,
+          arrows,
+          leftNote: 'BLACK: UP  WHITE: DN',
+        };
       },
 
       destroy() {},

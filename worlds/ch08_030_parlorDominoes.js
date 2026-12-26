@@ -44,7 +44,7 @@ const STAGES = [
       [2, 2],
       [4, 4],
     ],
-    // Chain of anchored tiles & missing slots so every adjacent end matches!
+    inferPips: false,
     chain: [
       { kind: 'anchor', l: 6, r: 2 },
       { kind: 'slot', slotIdx: 0, l: 2, r: 2 },
@@ -52,7 +52,7 @@ const STAGES = [
       { kind: 'slot', slotIdx: 1, l: 4, r: 4 },
       { kind: 'anchor', l: 4, r: 1 },
     ],
-    caption: 'Hold or tap white keys at steps L and R from center D to snap the bone tile.',
+    caption: 'Hold or tap white keys at matching steps left and right of the fold line.',
   },
   {
     name: 'Split Train',
@@ -61,6 +61,7 @@ const STAGES = [
       [4, 2],
       [3, 5],
     ],
+    inferPips: true,
     chain: [
       { kind: 'anchor', l: 5, r: 1 },
       { kind: 'slot', slotIdx: 0, l: 1, r: 3 },
@@ -70,7 +71,7 @@ const STAGES = [
       { kind: 'slot', slotIdx: 2, l: 3, r: 5 },
       { kind: 'anchor', l: 5, r: 6 },
     ],
-    caption: 'Pair different white-key steps left and right of D to bridge the chain.',
+    caption: 'Match the touching neighbor pips to bridge each open gap across the fold line.',
   },
   {
     name: 'Grand Spinner',
@@ -80,9 +81,11 @@ const STAGES = [
       [3, 4],
       [6, 2],
     ],
+    inferPips: true,
     chain: [
       { kind: 'anchor', l: 1, r: 2 },
       { kind: 'slot', slotIdx: 0, l: 2, r: 5 },
+      { kind: 'anchor', l: 5, r: 5 },
       { kind: 'slot', slotIdx: 1, l: 5, r: 1 },
       { kind: 'anchor', l: 1, r: 3 },
       { kind: 'slot', slotIdx: 2, l: 3, r: 4 },
@@ -90,7 +93,7 @@ const STAGES = [
       { kind: 'slot', slotIdx: 3, l: 6, r: 2 },
       { kind: 'anchor', l: 2, r: 2 },
     ],
-    caption: 'Complete all four domino slots to finish the grand spinner.',
+    caption: 'Read the neighboring domino halves to fill all four gaps in the chain.',
   },
 ];
 
@@ -430,6 +433,7 @@ export const parlorDominoesWorld = {
               drawActiveDominoGap(ctx, tx + bumpX, ty, tileW, tileH, item.l, item.r, {
                 liveL: activeLVal,
                 liveR: activeRVal,
+                hideHint: Boolean(stg.inferPips),
                 time,
               });
             } else {
@@ -464,7 +468,9 @@ export const parlorDominoesWorld = {
         } else if (phase === 'CLEAR') {
           captionText = 'The final ivory domino snaps cleanly into place.';
         } else {
-          captionText = `Slot ${slotIdx + 1} of ${stg.slots.length}: press white step ${needL} left of D and ${needR} right of D.`;
+          captionText = stg.inferPips
+            ? `Slot ${slotIdx + 1} of ${stg.slots.length}: match the neighbor pips left and right of the fold line.`
+            : `Slot ${slotIdx + 1} of ${stg.slots.length}: press white step ${needL} left and ${needR} right of the fold line.`;
         }
 
         drawStageCaption(ctx, w, h, captionText, {
@@ -472,6 +478,37 @@ export const parlorDominoesWorld = {
           accent: mismatchHint ? PAL.mahogany : PAL.gold,
           yOffset: 16,
         });
+      },
+
+      getPianoSpec(frame) {
+        const axisD = frame?.mirrorAxisD ?? 62;
+        const stg = STAGES[stageIdx];
+        const keyLabels = {};
+        const highlights = [];
+        for (let n = 48; n <= 72; n++) {
+          const info = getWhiteStepSide(n, axisD);
+          if (info) {
+            keyLabels[n] = String(info.step);
+          }
+        }
+        if (!stg.inferPips) {
+          const slot = stg.slots[slotIdx] || stg.slots[stg.slots.length - 1];
+          if (slot) {
+            for (let n = 48; n <= 72; n++) {
+              const info = getWhiteStepSide(n, axisD);
+              if (info && ((info.side === 'L' && info.step === slot[0]) || (info.side === 'R' && info.step === slot[1]))) {
+                highlights.push({ note: n, color: PAL.gold, dot: false });
+              }
+            }
+          }
+        }
+        return {
+          range: [48, 72],
+          mirrorAxis: axisD,
+          keyLabels,
+          highlights,
+          leftNote: stg.inferPips ? 'MATCH NEIGHBORS' : 'WHITE STEPS 1..6',
+        };
       },
 
       destroy() {},
@@ -707,7 +744,7 @@ function drawBoneDomino(ctx, x, y, w, h, leftPips, rightPips, opts = {}) {
 }
 
 function drawActiveDominoGap(ctx, x, y, w, h, needL, needR, state) {
-  const { liveL, liveR, time } = state;
+  const { liveL, liveR, hideHint, time } = state;
   const halfW = w * 0.5;
   const r = Math.min(6, h * 0.18);
   const pulse = 0.5 + 0.5 * Math.sin(time * 5.0);
@@ -732,15 +769,17 @@ function drawActiveDominoGap(ctx, x, y, w, h, needL, needR, state) {
   strokeInk(ctx, 'rgba(230, 174, 74, 0.55)', 1.1, 0);
 
   // Target ghost pips
-  drawDominoPips(ctx, x, y, halfW, h, needL, `rgba(230, 174, 74, ${(0.55 + pulse * 0.35).toFixed(2)})`);
-  drawDominoPips(ctx, x + halfW, y, halfW, h, needR, `rgba(230, 174, 74, ${(0.55 + pulse * 0.35).toFixed(2)})`);
-
-  // Live held/tapped pip overlay if player is pressing a different number
-  if (liveL !== null && liveL !== needL) {
-    drawDominoPips(ctx, x, y, halfW, h, liveL, PAL.mahogany);
+  if (!hideHint) {
+    drawDominoPips(ctx, x, y, halfW, h, needL, `rgba(230, 174, 74, ${(0.55 + pulse * 0.35).toFixed(2)})`);
+    drawDominoPips(ctx, x + halfW, y, halfW, h, needR, `rgba(230, 174, 74, ${(0.55 + pulse * 0.35).toFixed(2)})`);
   }
-  if (liveR !== null && liveR !== needR) {
-    drawDominoPips(ctx, x + halfW, y, halfW, h, liveR, PAL.mahogany);
+
+  // Live held/tapped pip overlay if player is pressing a number
+  if (liveL !== null && (hideHint || liveL !== needL)) {
+    drawDominoPips(ctx, x, y, halfW, h, liveL, liveL === needL ? PAL.gold : PAL.mahogany);
+  }
+  if (liveR !== null && (hideHint || liveR !== needR)) {
+    drawDominoPips(ctx, x + halfW, y, halfW, h, liveR, liveR === needR ? PAL.gold : PAL.mahogany);
   }
 
   // Pip numeric tags neatly above the active gap
@@ -748,7 +787,7 @@ function drawActiveDominoGap(ctx, x, y, w, h, needL, needR, state) {
   ctx.textAlign = 'center';
   ctx.textBaseline = 'bottom';
   ctx.fillStyle = PAL.gold;
-  ctx.fillText(`${needL} | ${needR}`, x + halfW, y - 5);
+  ctx.fillText(hideHint ? '? | ?' : `${needL} | ${needR}`, x + halfW, y - 5);
   ctx.restore();
 }
 
@@ -855,7 +894,7 @@ function drawEtchedStepRail(ctx, cx, cy, railW, state) {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillStyle = isHeld ? '#05070C' : isTarget ? PAL.gold : isD ? PAL.bone : 'rgba(242, 236, 216, 0.72)';
-    ctx.fillText(isD ? 'D' : String(step), sx + sw * 0.5, cy + 0.5);
+    ctx.fillText(isD ? 'FOLD' : String(step), sx + sw * 0.5, cy + 0.5);
   }
   ctx.restore();
 }

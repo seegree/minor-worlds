@@ -208,7 +208,7 @@ export const glassBlowerWorld = {
 
         if (clearHold > 0) {
           clearHold += step;
-          if (clearHold >= 1.38) return { cleared: true };
+          if (clearHold >= 0.85) return { cleared: true };
           return null;
         }
 
@@ -338,6 +338,13 @@ export const glassBlowerWorld = {
           color: INK.chalkSoft,
           accent: captionAccent,
         });
+      },
+
+      getPianoSpec() {
+        return {
+          range: [48, 72],
+          showVelocity: true,
+        };
       },
 
       destroy() {},
