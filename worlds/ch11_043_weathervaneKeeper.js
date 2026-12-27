@@ -603,7 +603,7 @@ export const weathervaneKeeperWorld = {
               ctx.font = '500 10px "IBM Plex Mono", monospace';
               ctx.fillStyle = PAL.violet;
               ctx.textAlign = 'center';
-              ctx.fillText('MINOR · FLOOD', zx, waterY - reefH - 14);
+              ctx.fillText('RAIN · FLOOD', zx, waterY - reefH - 14);
             }
             ctx.restore();
           }
@@ -641,7 +641,7 @@ export const weathervaneKeeperWorld = {
               ctx.font = '500 10px "IBM Plex Mono", monospace';
               ctx.fillStyle = PAL.gold;
               ctx.textAlign = 'center';
-              ctx.fillText('MAJOR · MELT', zx, iy - ih - 10);
+              ctx.fillText('SUN · MELT', zx, iy - ih - 10);
               ctx.restore();
             }
           }
@@ -668,7 +668,7 @@ export const weathervaneKeeperWorld = {
               ctx.font = '500 10px "IBM Plex Mono", monospace';
               ctx.fillStyle = PAL.gold;
               ctx.textAlign = 'center';
-              ctx.fillText('MAJOR · CLEAR', zx, fy - h * 0.075);
+              ctx.fillText('SUN · CLEAR', zx, fy - h * 0.075);
               ctx.restore();
             }
           }

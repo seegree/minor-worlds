@@ -834,9 +834,9 @@ function drawWeightGaugePlaque(ctx, x, y, w, lastTier, lastLane, phase) {
   ctx.fillText('Throw Weight', x + w * 0.5, y + 16);
 
   const items = [
-    { tier: 'f', label: 'f', role: 'Takeout', color: PAL.ruby, ry: y + 46 },
-    { tier: 'mf', label: 'mf', role: 'Draw', color: PAL.gold, ry: y + 76 },
-    { tier: 'p', label: 'p', role: 'Guard', color: PAL.ice, ry: y + 106 },
+    { tier: 'f', label: 'Hard', role: 'Takeout', color: PAL.ruby, ry: y + 46 },
+    { tier: 'mf', label: 'Med', role: 'Draw', color: PAL.gold, ry: y + 76 },
+    { tier: 'p', label: 'Soft', role: 'Guard', color: PAL.ice, ry: y + 106 },
   ];
 
   for (const it of items) {
@@ -850,9 +850,9 @@ function drawWeightGaugePlaque(ctx, x, y, w, lastTier, lastLane, phase) {
     }
 
     ctx.textAlign = 'left';
-    ctx.font = 'italic 700 13px Georgia, serif';
+    ctx.font = '600 11px "IBM Plex Mono", monospace';
     ctx.fillStyle = active ? it.color : INK.chalkSoft;
-    ctx.fillText(it.label, x + 18, it.ry);
+    ctx.fillText(it.label, x + 16, it.ry);
 
     ctx.textAlign = 'right';
     ctx.font = '500 10.5px "IBM Plex Mono", monospace';

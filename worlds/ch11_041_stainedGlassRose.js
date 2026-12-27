@@ -86,7 +86,7 @@ const WINDOWS = [
     caption: 'Hold the matching glowing dot shape on the piano strip (or press Latch [L]).',
   },
   {
-    name: 'Clerestory Triad',
+    name: 'Clerestory Rose',
     rings: ['fifth', 'major', 'minor'],
     caption: 'Start with the green Arch Span dots, then amber Sun and cobalt Moon.',
   },

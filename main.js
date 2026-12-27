@@ -1,10 +1,10 @@
 // main.js — KEYWARE Dark-Vector Micro-Story Archive & Fullscreen Director
 // Pure Retina High-DPI (#040507 obsidian + crisp Chalk/Cyan/Magenta/Amber linework).
 
-import { MidiControllerBus } from './engine/midiBus.js';
-import { FoleySynth } from './engine/foleySynth.js';
-import { INK, strokeInk, drawRelicDiamond, drawPianoDock, buildDefaultPianoSpec } from './engine/lineArt.js';
-import { SHOWCASE_CHAPTERS, ALL_WORLDS } from './worlds/registry.js';
+import { MidiControllerBus } from './engine/midiBus.js?v=2';
+import { FoleySynth } from './engine/foleySynth.js?v=2';
+import { INK, strokeInk, drawRelicDiamond, drawPianoDock, buildDefaultPianoSpec } from './engine/lineArt.js?v=2';
+import { SHOWCASE_CHAPTERS, ALL_WORLDS } from './worlds/registry.js?v=2';
 
 const PROGRESS_STORAGE_KEY = 'keyware_anthology_progress_v2';
 
@@ -115,6 +115,10 @@ class KeywareAnthologyDirector {
         }
         if (hitRect(this._dockHitRects.toggleRect)) {
           this.midi.togglePianoGuide();
+          return;
+        }
+        if (hitRect(this._dockHitRects.touchRect)) {
+          this.midi.cycleQwertyTouch();
           return;
         }
       }
@@ -237,6 +241,7 @@ class KeywareAnthologyDirector {
 
   _startActiveWorld() {
     this.state = 'WORLD';
+    this.midi.setLatchScope(this.activeWorldDef?.chapter === 12 ? 'left' : 'all');
     this.midi.clearLatched();
     this.midi.gateInput(220);
     this.activeWorld = this.activeWorldDef.create();
@@ -259,6 +264,7 @@ class KeywareAnthologyDirector {
         return;
       }
       if (evt.type === 'escapeMenu') {
+        this.midi.setLatchScope('all');
         this.midi.clearLatched();
         this.foley.playResetSoft();
         this._enterShelf();
@@ -401,7 +407,7 @@ class KeywareAnthologyDirector {
         ctx.fillStyle = INK.chalkSoft;
         ctx.fillText('[K] Show keys', toggleRect.x + toggleRect.w * 0.5, toggleRect.y + 10.5);
         ctx.restore();
-        this._dockHitRects = { latchRect: null, clearRect: null, toggleRect };
+        this._dockHitRects = { latchRect: null, clearRect: null, toggleRect, touchRect: null };
       }
 
       if (frame.escapeHoldProgress > 0.04) {

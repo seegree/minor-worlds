@@ -845,14 +845,20 @@ function drawGreenAlignmentCoupling(
     strokeInk(ctx, PAL.emeraldLock, 2.4, 10);
   }
 
+  const alignLabel = locked ? 'Coupling bolted' : 'Target: 3.0 to 4.0 ft';
   ctx.font = '600 10px "IBM Plex Mono", monospace';
-  ctx.textAlign = 'right';
+  const tw = ctx.measureText(alignLabel).width + 12;
+  const tx = pitRightX - 18 - tw;
+  const ty = topY - 22;
+  ctx.beginPath();
+  ctx.roundRect(tx, ty, tw, 17, 4);
+  ctx.fillStyle = 'rgba(7, 10, 16, 0.9)';
+  ctx.fill();
+  strokeInk(ctx, 'rgba(52, 232, 158, 0.5)', 1.0, 0);
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
   ctx.fillStyle = PAL.emeraldLock;
-  ctx.fillText(
-    locked ? 'Coupling bolted' : '3.0 to 4.0 ft alignment coupling',
-    pitRightX - 20,
-    topY - 6
-  );
+  ctx.fillText(alignLabel, tx + tw * 0.5, ty + 9);
 }
 
 function drawLocomotiveDrivingAssembly(ctx, cx, axleY, pitHalfW, wheelRot, locked, stallFlash) {

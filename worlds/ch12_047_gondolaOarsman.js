@@ -565,7 +565,7 @@ export const gondolaOarsmanWorld = {
           ctx.fillStyle = isTarget ? PAL.teal : INK.chalkDim;
           ctx.textAlign = 'right';
           ctx.textBaseline = 'middle';
-          ctx.fillText(cueLabel, px - 9, ly);
+          ctx.fillText(cueLabel, Math.max(38, px - 22), ly - 11);
           ctx.restore();
         }
 

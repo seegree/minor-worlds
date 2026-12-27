@@ -44,21 +44,21 @@ const VESSELS = [
     name: 'Teardrop Vial',
     target: 4,
     fragileRemaining: 0,
-    caption: 'Tap gently (p = +1), medium (mf = +2), or firmly (f = +4) to inflate the glass.',
+    caption: 'Tap softly (+1), medium (+2), or hard (+4) to inflate the glass.',
   },
   {
     id: 'decanter',
     name: 'Fluted Decanter',
     target: 7,
     fragileRemaining: 0,
-    caption: 'Combine firm, medium, and gentle puffs to reach 7 without going over.',
+    caption: 'Combine hard, medium, and soft puffs to reach 7 without going over.',
   },
   {
     id: 'orb',
     name: 'Chandelier Orb',
     target: 9,
     fragileRemaining: 2,
-    caption: 'Thin crystal near 9: taper down to p (+1) or mf (+2) for the final 2 units.',
+    caption: 'Thin crystal near 9: use soft (+1) or medium (+2) puffs for the final 2 units.',
   },
 ];
 
@@ -815,9 +815,9 @@ function drawDynamicMeter(ctx, x, y, w, h, lastTier, springIdx, isThinDanger, sh
   ctx.fillText('Air Pressure', x + w * 0.5, y + 16);
 
   const rows = [
-    { tier: 'f', label: 'f', add: '+4', hint: showQwertyCue ? 'Shift' : 'Firm', color: PAL.ember, yFrac: 0.33 },
-    { tier: 'mf', label: 'mf', add: '+2', hint: showQwertyCue ? 'Key' : 'Medium', color: PAL.apricot, yFrac: 0.57 },
-    { tier: 'p', label: 'p', add: '+1', hint: showQwertyCue ? 'Space' : 'Soft', color: PAL.aqua, yFrac: 0.81 },
+    { tier: 'f', label: 'Hard', add: '+4', hint: showQwertyCue ? 'Shift' : 'Firm', color: PAL.ember, yFrac: 0.33 },
+    { tier: 'mf', label: 'Med', add: '+2', hint: showQwertyCue ? 'Key' : 'Medium', color: PAL.apricot, yFrac: 0.57 },
+    { tier: 'p', label: 'Soft', add: '+1', hint: showQwertyCue ? 'Space' : 'Soft', color: PAL.aqua, yFrac: 0.81 },
   ];
 
   // Smooth spring indicator pill behind active tier
@@ -834,13 +834,13 @@ function drawDynamicMeter(ctx, x, y, w, h, lastTier, springIdx, isThinDanger, sh
     const isActive = lastTier === row.tier;
 
     ctx.textAlign = 'left';
-    ctx.font = 'italic 700 14px Georgia, serif';
+    ctx.font = '600 11px "IBM Plex Mono", monospace';
     ctx.fillStyle = isBlocked ? 'rgba(255, 87, 51, 0.45)' : isActive ? row.color : INK.chalkSoft;
-    ctx.fillText(row.label, x + 18, ry);
+    ctx.fillText(row.label, x + 16, ry);
 
     ctx.font = '600 11.5px "IBM Plex Mono", monospace';
     ctx.fillStyle = isBlocked ? 'rgba(255, 87, 51, 0.45)' : row.color;
-    ctx.fillText(isBlocked ? 'X' : row.add, x + 50, ry);
+    ctx.fillText(isBlocked ? 'X' : row.add, x + 56, ry);
 
     ctx.textAlign = 'right';
     ctx.font = '500 10px "IBM Plex Mono", monospace';

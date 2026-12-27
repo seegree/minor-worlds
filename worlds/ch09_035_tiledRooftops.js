@@ -33,9 +33,9 @@ const PAL = {
 };
 
 const GAIT_SPECS = {
-  p: { step: 1, noiseRadius: 0, label: 'p · +1 tiptoe' },
-  mf: { step: 2, noiseRadius: 1.0, label: 'mf · +2 leap' },
-  f: { step: 3, noiseRadius: 1.5, label: 'f · +3 vault' },
+  p: { step: 1, noiseRadius: 0, label: 'Soft · +1 tiptoe' },
+  mf: { step: 2, noiseRadius: 1.0, label: 'Med · +2 leap' },
+  f: { step: 3, noiseRadius: 1.5, label: 'Hard · +3 vault' },
 };
 
 const ROOFTOPS = [
@@ -132,7 +132,7 @@ export const tiledRooftopsWorld = {
       wakeWatchIdx = -1;
       fallTile = 0;
       advanceTimer = 0;
-      lastGaitText = `${roof.name} · tile 0 of ${roof.goal}`;
+      lastGaitText = `tile 0 of ${roof.goal}`;
 
       catXSpring.snap(0);
       catYSpring.snap(0);

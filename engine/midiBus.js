@@ -223,14 +223,44 @@ export class MidiControllerBus {
 
     // Accessibility: Hold-Latch mode & live piano strip toggle
     this.latchMode = false;
+    this.latchScope = 'all'; // 'all' | 'left' (Ch. 12 two-hand mode latches left hand only!)
     this._latchedNotes = new Set();
     this.showPianoGuide = true;
 
-    // Live feedback telemetry for dock overlays
+    // Live feedback telemetry & reliable QWERTY velocity controls
+    this._softNextNote = false;
+    this.qwertyTouchOverride = null; // null | 'p' | 'mf' | 'f'
     this.lastNote = null;
     this.lastVelocity = 78;
     this.lastDynamicTier = 'mf';
     this.lastNoteAt = 0;
+  }
+
+  setLatchScope(scope) {
+    this.latchScope = scope === 'left' ? 'left' : 'all';
+    if (this.latchScope === 'left') {
+      // Release any latched right-hand keys when entering left-only mode
+      for (const n of [...this._latchedNotes]) {
+        if (this.normX(n) >= 0.48) {
+          this._latchedNotes.delete(n);
+          if (this.heldNotes.has(n)) {
+            this.heldNotes.delete(n);
+            this._emit({ type: 'noteOff', note: n, isBlack: isBlackKey(n), normX: this.normX(n) });
+          }
+        }
+      }
+    }
+  }
+
+  cycleQwertyTouch() {
+    const order = [null, 'p', 'mf', 'f'];
+    const idx = order.indexOf(this.qwertyTouchOverride);
+    this.qwertyTouchOverride = order[(idx + 1) % order.length];
+    const previewTier = this.qwertyTouchOverride || 'mf';
+    this.lastDynamicTier = previewTier;
+    this.lastVelocity = previewTier === 'p' ? 32 : previewTier === 'f' ? 114 : 78;
+    this._emit({ type: 'touchChanged', qwertyTouchOverride: this.qwertyTouchOverride });
+    return this.qwertyTouchOverride;
   }
 
   toggleLatch() {
@@ -428,11 +458,14 @@ export class MidiControllerBus {
     if (this.hasHardwareMidi) return;
     if (e.code === 'Space') {
       this._spaceHeld = true;
+      this._softNextNote = true;
+      this.lastDynamicTier = 'p';
       e.preventDefault();
       return;
     }
     if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') {
       this._shiftHeld = true;
+      this.lastDynamicTier = 'f';
       return;
     }
 
@@ -443,7 +476,22 @@ export class MidiControllerBus {
     if (this._qwertyDown.has(e.code)) return;
     this._qwertyDown.add(e.code);
 
-    const vel = this._spaceHeld ? 32 : this._shiftHeld ? 114 : 78;
+    const isHard = this._shiftHeld || Boolean(e.shiftKey);
+    const isSoft = this._spaceHeld || this._softNextNote;
+    let vel = 78;
+    if (isHard) {
+      vel = 114;
+      this._softNextNote = false;
+    } else if (isSoft) {
+      vel = 32;
+      this._softNextNote = false;
+    } else if (this.qwertyTouchOverride === 'p') {
+      vel = 32;
+    } else if (this.qwertyTouchOverride === 'f') {
+      vel = 114;
+    } else if (this.qwertyTouchOverride === 'mf') {
+      vel = 78;
+    }
     this._noteOn(note, vel, 'qwerty');
   }
 
@@ -499,7 +547,7 @@ export class MidiControllerBus {
       normX: nx,
       isBlack: black,
     });
-    if (this.latchMode) {
+    if (this.latchMode && (this.latchScope !== 'left' || nx < 0.48)) {
       this._latchedNotes.add(note);
     }
 
@@ -664,8 +712,11 @@ export class MidiControllerBus {
       hasHardwareMidi: this.hasHardwareMidi,
       deviceSummary: this.deviceSummary,
       latchMode: this.latchMode,
+      latchScope: this.latchScope,
       latchedNotes: this._latchedNotes,
       latchedCount: this._latchedNotes.size,
+      qwertyTouchOverride: this.qwertyTouchOverride,
+      softArmed: this._softNextNote,
       showPianoGuide: this.showPianoGuide,
       lastNote: this.lastNote,
       lastVelocity: this.lastVelocity,

@@ -316,12 +316,12 @@ export const bathysphereTrimWorld = {
         if (isLocked) {
           captionText = 'Trim balanced. Hold steady to lock depth.';
         } else if (stageIdx === 0) {
-          captionText = 'Counter the downward drift to center the reticle on the horizon line.';
+          captionText = 'Sinking! Hold raised black keys to lift upward (+1 each) and center the reticle.';
         } else if (stageIdx === 1) {
-          captionText = 'Upward current. Flood ballast to sink the reticle back to center.';
+          captionText = 'Rising! Hold white keys to sink downward (-1 each) and center the reticle.';
         } else {
           captionText =
-            'Combine black air-lift keys and white ballast keys to hold zero trim with at least four valves.';
+            'Combine black lift keys and white sink keys to hold zero trim with at least four valves.';
         }
 
         drawStageCaption(ctx, w, h, captionText, {

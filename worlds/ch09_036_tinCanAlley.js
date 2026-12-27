@@ -137,7 +137,7 @@ export const tinCanAlleyWorld = {
       slamCooldown = 0;
       resetTimer = 0;
       advanceTimer = 0;
-      statusHint = `${t.name} · ready at plunger`;
+      statusHint = `ready at plunger`;
 
       ballLaneSpring.snap(5.25);
       ballYSpring.snap(4.75);

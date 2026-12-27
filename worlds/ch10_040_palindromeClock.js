@@ -677,12 +677,19 @@ export const palindromeClockWorld = {
           strokeInk(ctx, `rgba(242, 76, 107, ${0.42 * eng})`, 1.4, 6);
 
           ctx.save();
-          ctx.font = '600 8.5px "IBM Plex Mono", monospace';
+          const bW = 196;
+          const bH = 20;
+          const bY = panelY - 28;
+          ctx.beginPath();
+          ctx.roundRect(centerX - bW * 0.5, bY, bW, bH, 4);
+          ctx.fillStyle = 'rgba(12, 16, 27, 0.9)';
+          ctx.fill();
+          strokeInk(ctx, PAL.ruby, 1.1, 4);
+          ctx.font = '600 9px "IBM Plex Mono", monospace';
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
           ctx.fillStyle = PAL.rubyHi;
-          ctx.fillText('REVERSE', centerX, bridgeY - 30);
-          ctx.fillText('+ FLIP ↑⇄↓', centerX, bridgeY + 31);
+          ctx.fillText('RUBY GEAR: REVERSE + FLIP ↑⇄↓', centerX, bY + bH * 0.5 + 0.5);
           ctx.restore();
         } else {
           // Straight forward transfer rail

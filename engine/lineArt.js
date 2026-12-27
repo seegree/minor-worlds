@@ -448,22 +448,31 @@ export function drawPianoDock(ctx, w, h, dockH = 74, frame = null, spec = {}) {
   const padX = compact ? 10 : 18;
   const pillH = 22;
 
-  // Left wing: Latch toggle [L] + Held count or Velocity readout
-  const latchRect = { x: padX, y: y0 + 10, w: compact ? 86 : 110, h: pillH };
+  // Left wing: Latch toggle [L] + Held count or clickable Velocity readout
+  const leftOnlyLatch = frame?.latchScope === 'left';
+  const latchRect = { x: padX, y: y0 + 10, w: compact ? 92 : 122, h: pillH };
   ctx.beginPath();
   ctx.roundRect(latchRect.x, latchRect.y, latchRect.w, latchRect.h, 4);
   ctx.fillStyle = latchOn ? 'rgba(255, 176, 56, 0.22)' : 'rgba(14, 19, 30, 0.92)';
   ctx.fill();
   strokeInk(ctx, latchOn ? INK.amber : 'rgba(92, 102, 125, 0.5)', latchOn ? 1.4 : 1.0, latchOn ? 5 : 0);
-  ctx.font = `600 ${compact ? 9 : 10}px "IBM Plex Mono", monospace`;
+  ctx.font = `600 ${compact ? 8.5 : 9.5}px "IBM Plex Mono", monospace`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillStyle = latchOn ? INK.amber : INK.chalkSoft;
-  ctx.fillText(latchOn ? 'LATCH [L]: ON' : 'LATCH [L]', latchRect.x + latchRect.w * 0.5, latchRect.y + pillH * 0.5 + 0.5);
+  const latchText = latchOn
+    ? leftOnlyLatch
+      ? 'LATCH L [L]: ON'
+      : 'LATCH [L]: ON'
+    : leftOnlyLatch
+      ? 'LATCH L [L]'
+      : 'LATCH [L]';
+  ctx.fillText(latchText, latchRect.x + latchRect.w * 0.5, latchRect.y + pillH * 0.5 + 0.5);
 
   let clearRect = null;
+  let touchRect = null;
   if (latchedSet.size > 0) {
-    clearRect = { x: padX, y: y0 + 38, w: compact ? 86 : 110, h: 20 };
+    clearRect = { x: padX, y: y0 + 38, w: compact ? 92 : 122, h: 20 };
     ctx.beginPath();
     ctx.roundRect(clearRect.x, clearRect.y, clearRect.w, clearRect.h, 4);
     ctx.fillStyle = 'rgba(255, 51, 133, 0.14)';
@@ -473,25 +482,26 @@ export function drawPianoDock(ctx, w, h, dockH = 74, frame = null, spec = {}) {
     ctx.font = `600 ${compact ? 8.5 : 9}px "IBM Plex Mono", monospace`;
     ctx.fillText(`CLEAR [P] (${latchedSet.size})`, clearRect.x + clearRect.w * 0.5, clearRect.y + 10.5);
   } else if (spec.showVelocity) {
-    const tier = frame?.lastDynamicTier || 'mf';
+    const tier = frame?.qwertyTouchOverride || frame?.lastDynamicTier || 'mf';
     const label = tier === 'p' ? 'SOFT' : tier === 'f' ? 'HARD' : 'MED';
     const col = tier === 'p' ? INK.cyan : tier === 'f' ? INK.magenta : INK.amber;
-    ctx.textAlign = 'left';
+    touchRect = { x: padX, y: y0 + 37, w: compact ? 92 : 122, h: 20 };
+    ctx.beginPath();
+    ctx.roundRect(touchRect.x, touchRect.y, touchRect.w, touchRect.h, 4);
+    ctx.fillStyle = 'rgba(14, 19, 30, 0.92)';
+    ctx.fill();
+    strokeInk(ctx, col, frame?.qwertyTouchOverride || frame?.softArmed ? 1.4 : 0.9, 0);
+    ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.font = `600 ${compact ? 8.5 : 9.5}px "IBM Plex Mono", monospace`;
+    ctx.font = `600 ${compact ? 8.5 : 9}px "IBM Plex Mono", monospace`;
     ctx.fillStyle = col;
-    const modHint = !hasMidi
-      ? frame?.spaceHeld
-        ? ' · Space'
-        : frame?.shiftHeld
-          ? ' · Shift'
-          : ''
-      : '';
-    ctx.fillText(`TOUCH: ${label}${modHint}`, padX, y0 + 44);
+    const pinned = frame?.qwertyTouchOverride ? ' ★' : frame?.softArmed ? ' ·' : '';
+    ctx.fillText(`TOUCH: ${label}${pinned}`, touchRect.x + touchRect.w * 0.5, touchRect.y + 10.5);
     if (!hasMidi && !compact) {
+      ctx.textAlign = 'left';
       ctx.fillStyle = INK.slate;
-      ctx.font = '500 8.5px "IBM Plex Mono", monospace';
-      ctx.fillText('Space=Soft  Shift=Hard', padX, y0 + 58);
+      ctx.font = '500 8px "IBM Plex Mono", monospace';
+      ctx.fillText('Space=Soft · Shift=Hard', padX, y0 + 64);
     }
   } else if (spec.showCount || heldMap.size > 0) {
     ctx.textAlign = 'left';
@@ -786,5 +796,5 @@ export function drawPianoDock(ctx, w, h, dockH = 74, frame = null, spec = {}) {
   }
 
   ctx.restore();
-  return { latchRect, toggleRect, clearRect };
+  return { latchRect, toggleRect, clearRect, touchRect };
 }

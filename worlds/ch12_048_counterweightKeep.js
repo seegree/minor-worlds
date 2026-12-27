@@ -47,7 +47,7 @@ const KEEPS = [
     name: 'Courtyard Lift',
     hasDrawbridge: false,
     hasPortcullis: false,
-    caption: 'Walk right onto the center lift (top right-hand keys), then hold a left-hand key to rise to the bell.',
+    caption: 'Tap the right end (WALK →) onto the center lift, then hold any left-hand key to rise.',
   },
   {
     name: 'Coupled Drawbridge',

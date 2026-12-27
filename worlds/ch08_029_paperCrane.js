@@ -393,6 +393,7 @@ export const paperCraneWorld = {
         drawMirrorKeyStrip(ctx, w * 0.5, stripY, stripW, stripH, {
           axisD,
           targetDist,
+          rightShift,
           heldNotes: frame?.heldNotes || new Map(),
           recentLeft,
           recentRight,
@@ -425,7 +426,7 @@ export const paperCraneWorld = {
         } else if (rightShift > 0) {
           captionText = `Crease ${creaseIdx + 1} of ${stg.creases.length}: prism shifts the right key +1 outward. Match the lit dots.`;
         } else {
-          captionText = `Crease ${creaseIdx + 1} of ${stg.creases.length}: press ${targetDist} keys left and ${targetDist} right of the fold line.`;
+          captionText = `Crease ${creaseIdx + 1} of ${stg.creases.length}: press ${targetDist === 1 ? '1 key' : `${targetDist} keys`} left and ${targetDist} right of the fold line.`;
         }
 
         drawStageCaption(ctx, w, h, captionText, {
@@ -652,13 +653,13 @@ function drawCenterSpineGuide(ctx, cx, yTop, yBot, pulse) {
   strokeInk(ctx, `rgba(240, 94, 84, ${glowAlpha.toFixed(2)})`, 1.4, Math.abs(pulse) > 0.2 ? 8 : 0);
   ctx.restore();
 
-  // Small top & bottom 'D' spine pill tags
+  // Small top 'FOLD' spine pill tag
   ctx.save();
-  ctx.font = '600 10px "IBM Plex Mono", monospace';
+  ctx.font = '600 9.5px "IBM Plex Mono", monospace';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillStyle = PAL.coral;
-  ctx.fillText('D', cx, yTop - 4);
+  ctx.fillText('FOLD', cx, yTop - 4);
   ctx.restore();
 }
 
@@ -916,7 +917,7 @@ function drawMoonMothOrigami(ctx, s, folds, creaseIdx, showGuide, time, liftoff)
 }
 
 function drawMirrorKeyStrip(ctx, cx, cy, totalW, totalH, state) {
-  const { axisD, targetDist, heldNotes, recentLeft, recentRight, isClear, time } = state;
+  const { axisD, targetDist, rightShift = 0, heldNotes, recentLeft, recentRight, isClear, time } = state;
   // Display 15 semitones: axisD - 7 .. axisD + 7 (9 white keys wide across the strip)
   const minN = axisD - 7;
   const maxN = axisD + 7;
@@ -947,7 +948,7 @@ function drawMirrorKeyStrip(ctx, cx, cy, totalW, totalH, state) {
   }
 
   const targetLeft = axisD - targetDist;
-  const targetRight = axisD + targetDist;
+  const targetRight = axisD + targetDist + rightShift;
   const pulse = 0.5 + 0.5 * Math.sin(time * 5.2);
 
   // Draw white keys first, then black keys
@@ -958,7 +959,10 @@ function drawMirrorKeyStrip(ctx, cx, cy, totalW, totalH, state) {
 
       const dist = Math.abs(n - axisD);
       const isAxis = n === axisD;
-      const isTarget = !isClear && (n === targetLeft || n === targetRight);
+      const isTargetR = !isClear && n === targetRight;
+      const isTarget = !isClear && (n === targetLeft || isTargetR);
+      const isPrismTarget = isTargetR && rightShift > 0;
+      const targetColor = isPrismTarget ? PAL.brass : PAL.coral;
       const isHeld = heldNotes.has(n);
       const hasRecent =
         (n < axisD && recentLeft.has(dist)) || (n > axisD && recentRight.has(dist));
@@ -970,7 +974,9 @@ function drawMirrorKeyStrip(ctx, cx, cy, totalW, totalH, state) {
         ctx.fillStyle = isTarget ? PAL.coral : PAL.washi;
         ctx.fill();
       } else if (isTarget) {
-        ctx.fillStyle = `rgba(240, 94, 84, ${(0.22 + pulse * 0.16).toFixed(2)})`;
+        ctx.fillStyle = isPrismTarget
+          ? `rgba(226, 185, 99, ${(0.24 + pulse * 0.16).toFixed(2)})`
+          : `rgba(240, 94, 84, ${(0.22 + pulse * 0.16).toFixed(2)})`;
         ctx.fill();
       } else if (hasRecent) {
         ctx.fillStyle = 'rgba(244, 235, 221, 0.25)';
@@ -984,7 +990,7 @@ function drawMirrorKeyStrip(ctx, cx, cy, totalW, totalH, state) {
       }
 
       const strokeCol = isTarget
-        ? PAL.coral
+        ? targetColor
         : isAxis
         ? PAL.slate
         : isHeld
@@ -994,22 +1000,22 @@ function drawMirrorKeyStrip(ctx, cx, cy, totalW, totalH, state) {
         : 'rgba(244, 235, 221, 0.34)';
       strokeInk(ctx, strokeCol, isTarget || isHeld ? 1.6 : 1.1, isTarget ? 7 : 0);
 
-      // Center D marker & target distance markers
+      // Center fold marker & target distance markers
       if (isAxis) {
         ctx.save();
-        ctx.font = '600 10px "IBM Plex Mono", monospace';
+        ctx.font = '600 9.5px "IBM Plex Mono", monospace';
         ctx.fillStyle = PAL.washi;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText('D', r.cx, r.y + r.h - 10);
+        ctx.fillText('◆', r.cx, r.y + r.h - 10);
         ctx.restore();
       } else if (isTarget) {
         ctx.save();
-        ctx.font = '600 9.5px "IBM Plex Mono", monospace';
+        ctx.font = '600 9px "IBM Plex Mono", monospace';
         ctx.fillStyle = isHeld ? '#05070C' : PAL.washi;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText(n < axisD ? `-${dist}` : `+${dist}`, r.cx, r.y + r.h - 9);
+        ctx.fillText(isPrismTarget ? `+${dist}` : n < axisD ? `-${dist}` : `+${dist}`, r.cx, r.y + r.h - 9);
         ctx.restore();
       }
     }

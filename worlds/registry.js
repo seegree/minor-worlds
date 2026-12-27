@@ -1,46 +1,46 @@
 // worlds/registry.js — 10-Chapter Orthogonal MIDI Registry (32 Accessible Nocturne Worlds)
 
-import { strataDiggerWorld } from './ch02_005_strataDigger.js';
-import { expressLiftWorld } from './ch02_006_expressLift.js';
-import { indigoDipWorksWorld } from './ch02_007_indigoDipWorks.js';
-import { graniteVaultWorld } from './ch02_008_graniteVault.js';
+import { strataDiggerWorld } from './ch02_005_strataDigger.js?v=2';
+import { expressLiftWorld } from './ch02_006_expressLift.js?v=2';
+import { indigoDipWorksWorld } from './ch02_007_indigoDipWorks.js?v=2';
+import { graniteVaultWorld } from './ch02_008_graniteVault.js?v=2';
 
-import { pyramidTilesWorld } from './ch04_013_pyramidTiles.js';
-import { kingsDraughtsWorld } from './ch04_014_kingsDraughts.js';
-import { obsidianRinkWorld } from './ch04_015_obsidianRink.js';
-import { relativityStairwellWorld } from './ch04_016_relativityStairwell.js';
+import { pyramidTilesWorld } from './ch04_013_pyramidTiles.js?v=2';
+import { kingsDraughtsWorld } from './ch04_014_kingsDraughts.js?v=2';
+import { obsidianRinkWorld } from './ch04_015_obsidianRink.js?v=2';
+import { relativityStairwellWorld } from './ch04_016_relativityStairwell.js?v=2';
 
-import { celluloidFourWorld } from './ch05_017_celluloidFour.js';
-import { alabasterRookWorld } from './ch05_018_alabasterRook.js';
-import { gantryBay8World } from './ch05_019_gantryBay8.js';
-import { calciteBenchWorld } from './ch05_020_calciteBench.js';
+import { celluloidFourWorld } from './ch05_017_celluloidFour.js?v=2';
+import { alabasterRookWorld } from './ch05_018_alabasterRook.js?v=2';
+import { gantryBay8World } from './ch05_019_gantryBay8.js?v=2';
+import { calciteBenchWorld } from './ch05_020_calciteBench.js?v=2';
 
-import { apothecaryBalanceWorld } from './ch06_021_apothecaryBalance.js';
-import { crystalTwentyOneWorld } from './ch06_022_crystalTwentyOne.js';
-import { bathysphereTrimWorld } from './ch06_024_bathysphereTrim.js';
+import { apothecaryBalanceWorld } from './ch06_021_apothecaryBalance.js?v=2';
+import { crystalTwentyOneWorld } from './ch06_022_crystalTwentyOne.js?v=2';
+import { bathysphereTrimWorld } from './ch06_024_bathysphereTrim.js?v=2';
 
-import { mesaPlankWorld } from './ch07_025_mesaPlank.js';
-import { bullfrogCrossingWorld } from './ch07_026_bullfrogCrossing.js';
-import { scissorJackPitWorld } from './ch07_028_scissorJackPit.js';
+import { mesaPlankWorld } from './ch07_025_mesaPlank.js?v=2';
+import { bullfrogCrossingWorld } from './ch07_026_bullfrogCrossing.js?v=2';
+import { scissorJackPitWorld } from './ch07_028_scissorJackPit.js?v=2';
 
-import { paperCraneWorld } from './ch08_029_paperCrane.js';
-import { parlorDominoesWorld } from './ch08_030_parlorDominoes.js';
+import { paperCraneWorld } from './ch08_029_paperCrane.js?v=2';
+import { parlorDominoesWorld } from './ch08_030_parlorDominoes.js?v=2';
 
-import { glassBlowerWorld } from './ch09_033_glassBlower.js';
-import { pebbleHouseWorld } from './ch09_034_pebbleHouse.js';
-import { tiledRooftopsWorld } from './ch09_035_tiledRooftops.js';
-import { tinCanAlleyWorld } from './ch09_036_tinCanAlley.js';
+import { glassBlowerWorld } from './ch09_033_glassBlower.js?v=2';
+import { pebbleHouseWorld } from './ch09_034_pebbleHouse.js?v=2';
+import { tiledRooftopsWorld } from './ch09_035_tiledRooftops.js?v=2';
+import { tinCanAlleyWorld } from './ch09_036_tinCanAlley.js?v=2';
 
-import { lamplightersWalkWorld } from './ch10_037_lamplightersWalk.js';
-import { emeraldNineBallWorld } from './ch10_038_emeraldNineBall.js';
-import { palindromeClockWorld } from './ch10_040_palindromeClock.js';
+import { lamplightersWalkWorld } from './ch10_037_lamplightersWalk.js?v=2';
+import { emeraldNineBallWorld } from './ch10_038_emeraldNineBall.js?v=2';
+import { palindromeClockWorld } from './ch10_040_palindromeClock.js?v=2';
 
-import { stainedGlassRoseWorld } from './ch11_041_stainedGlassRose.js';
-import { weathervaneKeeperWorld } from './ch11_043_weathervaneKeeper.js';
+import { stainedGlassRoseWorld } from './ch11_041_stainedGlassRose.js?v=2';
+import { weathervaneKeeperWorld } from './ch11_043_weathervaneKeeper.js?v=2';
 
-import { canalLocksWorld } from './ch12_045_canalLocks.js';
-import { gondolaOarsmanWorld } from './ch12_047_gondolaOarsman.js';
-import { counterweightKeepWorld } from './ch12_048_counterweightKeep.js';
+import { canalLocksWorld } from './ch12_045_canalLocks.js?v=2';
+import { gondolaOarsmanWorld } from './ch12_047_gondolaOarsman.js?v=2';
+import { counterweightKeepWorld } from './ch12_048_counterweightKeep.js?v=2';
 
 export const SHOWCASE_CHAPTERS = [
   {
