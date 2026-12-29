@@ -1,6 +1,9 @@
-# KEYWARE: An Anthology of MIDI Input Games
+# Minor Worlds: An Anthology of MIDI Input Games
 
 A fullscreen browser collection of short piano-controlled mini-games. Every world renders in dark line art (`engine/lineArt.js`), pairs with a live mini-piano strip showing shapes, directions, distances, and active keys, and works on either a 25-to-88-key MIDI keyboard or laptop QWERTY without requiring note names or music theory.
+
+- **Play online:** https://seegree.github.io/minor-worlds/
+- **32-world live storyboard:** https://seegree.github.io/minor-worlds/storyboard.html
 
 ## Playable chapters (32 games across 10 chapters)
 

@@ -1,4 +1,4 @@
-// main.js — KEYWARE Dark-Vector Micro-Story Archive & Fullscreen Director
+// main.js — Minor Worlds Dark-Vector Micro-Story Archive & Fullscreen Director
 // Pure Retina High-DPI (#040507 obsidian + crisp Chalk/Cyan/Magenta/Amber linework).
 
 import { MidiControllerBus } from './engine/midiBus.js?v=2';
@@ -527,17 +527,18 @@ class KeywareAnthologyDirector {
     ctx.textBaseline = 'alphabetic';
     ctx.font = '700 22px "Space Grotesk", sans-serif';
     ctx.fillStyle = INK.chalk;
-    ctx.fillText('KEYWARE', x0, 44);
+    ctx.fillText('MINOR WORLDS', x0, 44);
+    const titleW = ctx.measureText('MINOR WORLDS').width;
 
     // Subtle animated relic emblem beside header
-    drawRelicDiamond(ctx, x0 + 132, 37, 8, Math.sin(this.time * 3) * 1.2);
+    drawRelicDiamond(ctx, x0 + titleW + 18, 37, 8, Math.sin(this.time * 3) * 1.2);
 
     const clearedCount = ALL_WORLDS.filter((wd) => this.clearedIds.has(wd.id)).length;
     ctx.font = '500 11px "IBM Plex Mono", monospace';
     ctx.fillStyle = INK.slate;
     ctx.fillText(
-      `${ALL_WORLDS.length} WORLDS  |  CLEARED ${clearedCount}/${ALL_WORLDS.length}`,
-      x0 + 156,
+      `${ALL_WORLDS.length} WORLDS · ${clearedCount}/${ALL_WORLDS.length}`,
+      x0 + titleW + 36,
       42
     );
 
@@ -545,10 +546,10 @@ class KeywareAnthologyDirector {
     this._volumeTabRects = [];
     const vol1Count = ALL_WORLDS.filter((wd) => wd.chapter <= 7).length;
     const vol2Count = ALL_WORLDS.filter((wd) => wd.chapter >= 8).length;
-    const tabW = 160;
+    const tabW = 152;
     const tabH = 26;
     const tabY = 23;
-    const tabsX = Math.max(x0 + 365, (x0 + x1) * 0.5 - tabW - 6);
+    const tabsX = Math.max(x0 + titleW + 172, (x0 + x1) * 0.5 - tabW - 6);
     [
       { volume: 1, label: `VOL I: CH. 02-07 (${vol1Count})` },
       { volume: 2, label: `VOL II: CH. 08-12 (${vol2Count})` },
